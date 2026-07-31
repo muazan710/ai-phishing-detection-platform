@@ -25,25 +25,16 @@ function scanLinks() {
     // Skip if this link element was already processed
     if (link.hasAttribute('data-phishing-processed')) return;
     
-    // Check for existing badge - if it's a result badge (not scanning), skip permanently
-    const existingBadge = link.querySelector('.phishing-badge');
-    if (existingBadge) {
-      const status = existingBadge.getAttribute('data-status');
-      // If it's a result badge (not scanning), mark as processed and skip
-      if (status && status !== 'scanning') {
-        link.setAttribute('data-phishing-processed', 'true');
-        return;
-      }
+    // Skip if already has any badge (scanning, safe, suspicious, danger, failed)
+    if (link.querySelector('.phishing-badge')) {
+      link.setAttribute('data-phishing-processed', 'true');
+      return;
     }
     
-    // Skip if link already has our badge as sibling with result status
-    const siblingBadge = link.nextElementSibling;
-    if (siblingBadge?.classList?.contains('phishing-badge')) {
-      const status = siblingBadge.getAttribute('data-status');
-      if (status && status !== 'scanning') {
-        link.setAttribute('data-phishing-processed', 'true');
-        return;
-      }
+    // Skip if link already has our badge as sibling
+    if (link.nextElementSibling?.classList?.contains('phishing-badge')) {
+      link.setAttribute('data-phishing-processed', 'true');
+      return;
     }
     
     const href = link.getAttribute('href');
@@ -62,7 +53,7 @@ function scanLinks() {
       }
     }
     
-    // Mark this link as processed permanently
+    // Mark this link as processed IMMEDIATELY - before adding badge
     link.setAttribute('data-phishing-processed', 'true');
     
     // Add badge and scan

@@ -1,6 +1,7 @@
 // Gmail Phishing Extension - Simple Content Script
 
 const scannedUrls = new Set();
+const scanResults = new Map(); // Cache scan results: url -> { risk_level, ... }
 let isScanning = false;
 
 // Gmail link patterns to skip
@@ -22,39 +23,39 @@ function scanLinks() {
   const links = document.querySelectorAll('a[href]');
   
   links.forEach(link => {
-    // Skip if this link element was already processed
-    if (link.hasAttribute('data-phishing-processed')) return;
-    
-    // Skip if already has any badge (scanning, safe, suspicious, danger, failed)
-    if (link.querySelector('.phishing-badge')) {
-      link.setAttribute('data-phishing-processed', 'true');
-      return;
-    }
-    
-    // Skip if link already has our badge as sibling
-    if (link.nextElementSibling?.classList?.contains('phishing-badge')) {
-      link.setAttribute('data-phishing-processed', 'true');
-      return;
-    }
-    
     const href = link.getAttribute('href');
     
+    // Skip if already has any badge
+    if (link.querySelector('.phishing-badge')) return;
+    
+    // Skip if link already has our badge as sibling
+    if (link.nextElementSibling?.classList?.contains('phishing-badge')) return;
+    
     // Skip invalid links
-    if (!href || href.startsWith('#') || href.startsWith('javascript:') || href.startsWith('mailto:')) {
-      link.setAttribute('data-phishing-processed', 'true');
-      return;
-    }
+    if (!href || href.startsWith('#') || href.startsWith('javascript:') || href.startsWith('mailto:')) return;
     
     // Skip Gmail links
     for (const pattern of SKIP_PATTERNS) {
-      if (href.includes(pattern)) {
-        link.setAttribute('data-phishing-processed', 'true');
-        return;
-      }
+      if (href.includes(pattern)) return;
     }
     
-    // Mark this link as processed IMMEDIATELY - before adding badge
-    link.setAttribute('data-phishing-processed', 'true');
+    // Check if this URL was already scanned and has cached result
+    if (scanResults.has(href)) {
+      const result = scanResults.get(href);
+      const risk = result.risk_level;
+      
+      if (risk === 'safe') addBadge(link, 'safe');
+      else if (risk === 'high_risk') addBadge(link, 'high_risk');
+      else addBadge(link, 'suspicious');
+      
+      return;
+    }
+    
+    // Skip if this URL is currently being scanned
+    if (scannedUrls.has(href)) return;
+    
+    // Mark this URL as being scanned
+    scannedUrls.add(href);
     
     // Add badge and scan
     addBadge(link, 'scanning');
@@ -112,7 +113,9 @@ async function scanLink(link, url) {
     const response = await chrome.runtime.sendMessage({ action: 'scanUrl', url });
     
     if (response.success) {
-      scannedUrls.add(url);
+      // Cache the result
+      scanResults.set(url, response.data);
+      
       const risk = response.data.risk_level;
       
       if (risk === 'safe') addBadge(link, 'safe');
@@ -123,6 +126,9 @@ async function scanLink(link, url) {
     }
   } catch (error) {
     addBadge(link, 'failed');
+  } finally {
+    // Remove from scanning set
+    scannedUrls.delete(url);
   }
 }
 

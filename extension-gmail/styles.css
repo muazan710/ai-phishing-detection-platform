@@ -4,18 +4,21 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 16px;
-  height: 16px;
-  font-size: 12px;
+  width: 18px;
+  height: 18px;
+  font-size: 14px;
   margin-left: 4px;
   vertical-align: middle;
   cursor: pointer;
   border-radius: 50%;
   background: #f1f3f4;
-  border: 1px solid #e8eaed;
+  border: 2px solid #e8eaed;
   transition: all 0.2s ease;
   user-select: none;
   position: relative;
+  z-index: 9999;
+  flex-shrink: 0;
+  line-height: 1;
 }
 
 .phishing-badge:hover {
@@ -132,6 +135,11 @@ a[style*="text-decoration: line-through"] {
 /* Ensure badges don't break Gmail layout */
 .phishing-badge {
   flex-shrink: 0;
+}
+
+/* Make badges more visible */
+.phishing-badge {
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
 }
 
 /* Responsive tooltip for smaller screens */

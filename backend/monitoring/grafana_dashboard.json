@@ -1,0 +1,95 @@
+{
+  "dashboard": {
+    "title": "AI Security Platform Monitoring",
+    "uid": "ai-security-platform",
+    "tags": ["security", "ml", "monitoring"],
+    "timezone": "browser",
+    "refresh": "10s",
+    "panels": [
+      {
+        "id": 1,
+        "title": "Prediction Rate",
+        "type": "graph",
+        "targets": [
+          {
+            "expr": "rate(prediction_requests_total[5m])",
+            "legendFormat": "{{status}}"
+          }
+        ],
+        "yaxes": [
+          {
+            "format": "reqps"
+          }
+        ]
+      },
+      {
+        "id": 2,
+        "title": "Prediction Latency",
+        "type": "graph",
+        "targets": [
+          {
+            "expr": "histogram_quantile(0.95, prediction_duration_seconds)",
+            "legendFormat": "95th percentile"
+          },
+          {
+            "expr": "histogram_quantile(0.50, prediction_duration_seconds)",
+            "legendFormat": "50th percentile"
+          }
+        ],
+        "yaxes": [
+          {
+            "format": "s"
+          }
+        ]
+      },
+      {
+        "id": 3,
+        "title": "Model Confidence Distribution",
+        "type": "graph",
+        "targets": [
+          {
+            "expr": "rate(model_confidence_bucket[5m])",
+            "legendFormat": "{{le}}"
+          }
+        ]
+      },
+      {
+        "id": 4,
+        "title": "Rate Limit Hits",
+        "type": "stat",
+        "targets": [
+          {
+            "expr": "rate(api_rate_limit_hits[5m])"
+          }
+        ]
+      },
+      {
+        "id": 5,
+        "title": "Adversarial Detections",
+        "type": "graph",
+        "targets": [
+          {
+            "expr": "rate(adversarial_detection_total[5m])",
+            "legendFormat": "{{attack_type}}"
+          }
+        ]
+      },
+      {
+        "id": 6,
+        "title": "Error Rate",
+        "type": "graph",
+        "targets": [
+          {
+            "expr": "rate(prediction_requests_total{status=\"error\"}[5m]) / rate(prediction_requests_total[5m])",
+            "legendFormat": "Error Rate"
+          }
+        ],
+        "yaxes": [
+          {
+            "format": "percentunit"
+          }
+        ]
+      }
+    ]
+  }
+}

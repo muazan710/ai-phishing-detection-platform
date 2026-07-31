@@ -1,0 +1,143 @@
+/* Gmail Extension Badge Styles */
+
+.phishing-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  font-size: 12px;
+  margin-left: 4px;
+  vertical-align: middle;
+  cursor: pointer;
+  border-radius: 50%;
+  background: #f1f3f4;
+  border: 1px solid #e8eaed;
+  transition: all 0.2s ease;
+  user-select: none;
+  position: relative;
+}
+
+.phishing-badge:hover {
+  transform: scale(1.3);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+  z-index: 1000;
+}
+
+/* Scanning state */
+.phishing-badge[data-status="scanning"] {
+  background: #e8eaed;
+  animation: pulse 1.5s infinite;
+}
+
+/* Safe state */
+.phishing-badge[data-status="safe"] {
+  background: #e6f4ea;
+  border-color: #34a853;
+  color: #34a853;
+}
+
+/* Suspicious state */
+.phishing-badge[data-status="suspicious"] {
+  background: #fef7e0;
+  border-color: #fbbc04;
+  color: #fbbc04;
+}
+
+/* High risk state */
+.phishing-badge[data-status="high_risk"] {
+  background: #fce8e6;
+  border-color: #ea4335;
+  color: #ea4335;
+  animation: pulse 2s infinite;
+}
+
+/* Failed state */
+.phishing-badge[data-status="failed"] {
+  background: #f1f3f4;
+  border-color: #9aa0a6;
+  color: #9aa0a6;
+}
+
+/* Tooltip */
+.phishing-badge::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  bottom: 120%;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #3c4043;
+  color: white;
+  padding: 8px 12px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 400;
+  white-space: nowrap;
+  max-width: 300px;
+  opacity: 0;
+  visibility: hidden;
+  transition: all 0.2s ease;
+  z-index: 10000;
+  pointer-events: none;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+.phishing-badge:hover::after {
+  opacity: 1;
+  visibility: visible;
+}
+
+/* Confidence indicator in tooltip */
+.phishing-badge::before {
+  content: 'Confidence: ' attr(data-confidence) '%';
+  position: absolute;
+  bottom: calc(120% + 24px);
+  left: 50%;
+  transform: translateX(-50%);
+  background: #3c4043;
+  color: white;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 10px;
+  white-space: nowrap;
+  opacity: 0;
+  visibility: hidden;
+  transition: all 0.2s ease;
+  z-index: 10000;
+  pointer-events: none;
+}
+
+.phishing-badge:hover::before {
+  opacity: 1;
+  visibility: visible;
+}
+
+/* Animation for pulse effect */
+@keyframes pulse {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.7;
+    transform: scale(1.1);
+  }
+}
+
+/* High risk link styling */
+a[style*="text-decoration: line-through"] {
+  pointer-events: none;
+}
+
+/* Ensure badges don't break Gmail layout */
+.phishing-badge {
+  flex-shrink: 0;
+}
+
+/* Responsive tooltip for smaller screens */
+@media (max-width: 600px) {
+  .phishing-badge::after {
+    max-width: 200px;
+    font-size: 10px;
+  }
+}

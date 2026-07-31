@@ -1,0 +1,32 @@
+{
+  "Model": "Extra Trees",
+  "Accuracy": 0.9813539138692513,
+  "Precision": 0.9871809288204205,
+  "Recall": 0.9751883343768303,
+  "F1": 0.9811479865277446,
+  "ROC_AUC": 0.9967666042180083,
+  "Training_Time": 40.14,
+  "feature_count": 20,
+  "feature_order": [
+    "has_www",
+    "has_mx_record",
+    "entropy_path",
+    "HasSocialNet",
+    "URLSimilarityIndex",
+    "entropy",
+    "uses_https",
+    "has_ns_record",
+    "HasCopyrightInfo",
+    "dns_resolves",
+    "hostname_length",
+    "entropy_hostname",
+    "HasDescription",
+    "url_entropy",
+    "creation_year",
+    "has_txt_record",
+    "has_ip",
+    "IsHTTPS",
+    "domain_age_days",
+    "entropy_url"
+  ]
+}

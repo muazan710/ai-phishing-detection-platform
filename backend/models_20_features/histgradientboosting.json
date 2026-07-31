@@ -1,0 +1,32 @@
+{
+  "Model": "Histgradientboosting",
+  "Accuracy": 0.9746561955150912,
+  "Precision": 0.9800584353227223,
+  "Recall": 0.9687758770423929,
+  "F1": 0.9743844966279354,
+  "ROC_AUC": 0.9963646928614935,
+  "Training_Time": 14.99,
+  "feature_count": 20,
+  "feature_order": [
+    "has_www",
+    "has_mx_record",
+    "entropy_path",
+    "HasSocialNet",
+    "URLSimilarityIndex",
+    "entropy",
+    "uses_https",
+    "has_ns_record",
+    "HasCopyrightInfo",
+    "dns_resolves",
+    "hostname_length",
+    "entropy_hostname",
+    "HasDescription",
+    "url_entropy",
+    "creation_year",
+    "has_txt_record",
+    "has_ip",
+    "IsHTTPS",
+    "domain_age_days",
+    "entropy_url"
+  ]
+}

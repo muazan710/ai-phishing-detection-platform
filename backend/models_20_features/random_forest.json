@@ -1,0 +1,32 @@
+{
+  "Model": "Random Forest",
+  "Accuracy": 0.9813187420549384,
+  "Precision": 0.987090377578347,
+  "Recall": 0.9752085310928443,
+  "F1": 0.9811134816620949,
+  "ROC_AUC": 0.9972490746632807,
+  "Training_Time": 54.45,
+  "feature_count": 20,
+  "feature_order": [
+    "has_www",
+    "has_mx_record",
+    "entropy_path",
+    "HasSocialNet",
+    "URLSimilarityIndex",
+    "entropy",
+    "uses_https",
+    "has_ns_record",
+    "HasCopyrightInfo",
+    "dns_resolves",
+    "hostname_length",
+    "entropy_hostname",
+    "HasDescription",
+    "url_entropy",
+    "creation_year",
+    "has_txt_record",
+    "has_ip",
+    "IsHTTPS",
+    "domain_age_days",
+    "entropy_url"
+  ]
+}

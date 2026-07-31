@@ -1,0 +1,54 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Virtual Environment
+.venv/
+venv/
+
+# Environment
+.env
+*.env
+
+# Jupyter
+.ipynb_checkpoints/
+
+# VS Code
+.vscode/
+
+# Models
+*.joblib
+*.pkl
+
+# Logs
+logs/
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Testing
+.pytest_cache/
+
+# Coverage
+.coverage
+htmlcov/
+
+# Build
+build/
+dist/
+
+# Datasets - Large files excluded from Git
+dataset/processed/X_train.csv
+dataset/processed/X_test.csv
+dataset/processed/X_valid.csv
+dataset/processed/master_dataset.csv
+dataset/processed/engineered_dataset.csv
+dataset/raw/PhiUSIIL_Phishing_URL_Dataset.csv
+dataset/raw/final_dataset.csv
+
+# Database files
+*.db
+mlflow.db

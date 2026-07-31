@@ -1,0 +1,874 @@
+[
+  {
+    "url": "https://www.google.com/search?q=test",
+    "expected": "safe",
+    "prediction": 0,
+    "confidence": 0.8542289886039887,
+    "shap_top_features": [
+      "entropy",
+      "has_www",
+      "has_mx_record",
+      "domain_age_days",
+      "URLSimilarityIndex",
+      "entropy_path",
+      "url_entropy",
+      "hostname_length"
+    ],
+    "lime_top_features": [
+      "hostname_length",
+      "URLSimilarityIndex",
+      "entropy_hostname",
+      "uses_https",
+      "url_entropy",
+      "entropy_url",
+      "domain_age_days",
+      "has_www"
+    ],
+    "ranking_disagreements": [
+      {
+        "rank": 1,
+        "shap": "entropy",
+        "lime": "hostname_length"
+      },
+      {
+        "rank": 2,
+        "shap": "has_www",
+        "lime": "URLSimilarityIndex"
+      },
+      {
+        "rank": 3,
+        "shap": "has_mx_record",
+        "lime": "entropy_hostname"
+      },
+      {
+        "rank": 4,
+        "shap": "domain_age_days",
+        "lime": "uses_https"
+      },
+      {
+        "rank": 5,
+        "shap": "URLSimilarityIndex",
+        "lime": "url_entropy"
+      },
+      {
+        "rank": 6,
+        "shap": "entropy_path",
+        "lime": "entropy_url"
+      },
+      {
+        "rank": 7,
+        "shap": "url_entropy",
+        "lime": "domain_age_days"
+      },
+      {
+        "rank": 8,
+        "shap": "hostname_length",
+        "lime": "has_www"
+      }
+    ],
+    "has_disagreement": true
+  },
+  {
+    "url": "https://github.com/microsoft/vscode",
+    "expected": "safe",
+    "prediction": 0,
+    "confidence": 0.8136926381122322,
+    "shap_top_features": [
+      "entropy",
+      "URLSimilarityIndex",
+      "entropy_path",
+      "has_mx_record",
+      "url_entropy",
+      "IsHTTPS",
+      "hostname_length",
+      "domain_age_days"
+    ],
+    "lime_top_features": [
+      "hostname_length",
+      "URLSimilarityIndex",
+      "uses_https",
+      "HasCopyrightInfo",
+      "url_entropy",
+      "HasSocialNet",
+      "entropy_url",
+      "has_mx_record"
+    ],
+    "ranking_disagreements": [
+      {
+        "rank": 1,
+        "shap": "entropy",
+        "lime": "hostname_length"
+      },
+      {
+        "rank": 3,
+        "shap": "entropy_path",
+        "lime": "uses_https"
+      },
+      {
+        "rank": 4,
+        "shap": "has_mx_record",
+        "lime": "HasCopyrightInfo"
+      },
+      {
+        "rank": 6,
+        "shap": "IsHTTPS",
+        "lime": "HasSocialNet"
+      },
+      {
+        "rank": 7,
+        "shap": "hostname_length",
+        "lime": "entropy_url"
+      },
+      {
+        "rank": 8,
+        "shap": "domain_age_days",
+        "lime": "has_mx_record"
+      }
+    ],
+    "has_disagreement": true
+  },
+  {
+    "url": "https://www.amazon.com/dp/B08N5WRWNW",
+    "expected": "safe",
+    "prediction": 0,
+    "confidence": 0.86,
+    "shap_top_features": [
+      "entropy",
+      "has_www",
+      "has_mx_record",
+      "domain_age_days",
+      "entropy_path",
+      "URLSimilarityIndex",
+      "url_entropy",
+      "hostname_length"
+    ],
+    "lime_top_features": [
+      "hostname_length",
+      "uses_https",
+      "URLSimilarityIndex",
+      "url_entropy",
+      "entropy_url",
+      "domain_age_days",
+      "entropy",
+      "has_www"
+    ],
+    "ranking_disagreements": [
+      {
+        "rank": 1,
+        "shap": "entropy",
+        "lime": "hostname_length"
+      },
+      {
+        "rank": 2,
+        "shap": "has_www",
+        "lime": "uses_https"
+      },
+      {
+        "rank": 3,
+        "shap": "has_mx_record",
+        "lime": "URLSimilarityIndex"
+      },
+      {
+        "rank": 4,
+        "shap": "domain_age_days",
+        "lime": "url_entropy"
+      },
+      {
+        "rank": 5,
+        "shap": "entropy_path",
+        "lime": "entropy_url"
+      },
+      {
+        "rank": 6,
+        "shap": "URLSimilarityIndex",
+        "lime": "domain_age_days"
+      },
+      {
+        "rank": 7,
+        "shap": "url_entropy",
+        "lime": "entropy"
+      },
+      {
+        "rank": 8,
+        "shap": "hostname_length",
+        "lime": "has_www"
+      }
+    ],
+    "has_disagreement": true
+  },
+  {
+    "url": "https://stackoverflow.com/questions/12345",
+    "expected": "safe",
+    "prediction": 0,
+    "confidence": 0.7272769013216205,
+    "shap_top_features": [
+      "entropy",
+      "domain_age_days",
+      "has_mx_record",
+      "entropy_path",
+      "url_entropy",
+      "has_www",
+      "URLSimilarityIndex",
+      "creation_year"
+    ],
+    "lime_top_features": [
+      "hostname_length",
+      "URLSimilarityIndex",
+      "url_entropy",
+      "uses_https",
+      "entropy_hostname",
+      "domain_age_days",
+      "has_mx_record",
+      "entropy"
+    ],
+    "ranking_disagreements": [
+      {
+        "rank": 1,
+        "shap": "entropy",
+        "lime": "hostname_length"
+      },
+      {
+        "rank": 2,
+        "shap": "domain_age_days",
+        "lime": "URLSimilarityIndex"
+      },
+      {
+        "rank": 3,
+        "shap": "has_mx_record",
+        "lime": "url_entropy"
+      },
+      {
+        "rank": 4,
+        "shap": "entropy_path",
+        "lime": "uses_https"
+      },
+      {
+        "rank": 5,
+        "shap": "url_entropy",
+        "lime": "entropy_hostname"
+      },
+      {
+        "rank": 6,
+        "shap": "has_www",
+        "lime": "domain_age_days"
+      },
+      {
+        "rank": 7,
+        "shap": "URLSimilarityIndex",
+        "lime": "has_mx_record"
+      },
+      {
+        "rank": 8,
+        "shap": "creation_year",
+        "lime": "entropy"
+      }
+    ],
+    "has_disagreement": true
+  },
+  {
+    "url": "https://www.linkedin.com/in/profile",
+    "expected": "safe",
+    "prediction": 0,
+    "confidence": 0.8599135011307658,
+    "shap_top_features": [
+      "entropy",
+      "has_www",
+      "has_mx_record",
+      "domain_age_days",
+      "URLSimilarityIndex",
+      "entropy_path",
+      "url_entropy",
+      "IsHTTPS"
+    ],
+    "lime_top_features": [
+      "url_entropy",
+      "URLSimilarityIndex",
+      "entropy_url",
+      "uses_https",
+      "has_www",
+      "domain_age_days",
+      "entropy",
+      "has_mx_record"
+    ],
+    "ranking_disagreements": [
+      {
+        "rank": 1,
+        "shap": "entropy",
+        "lime": "url_entropy"
+      },
+      {
+        "rank": 2,
+        "shap": "has_www",
+        "lime": "URLSimilarityIndex"
+      },
+      {
+        "rank": 3,
+        "shap": "has_mx_record",
+        "lime": "entropy_url"
+      },
+      {
+        "rank": 4,
+        "shap": "domain_age_days",
+        "lime": "uses_https"
+      },
+      {
+        "rank": 5,
+        "shap": "URLSimilarityIndex",
+        "lime": "has_www"
+      },
+      {
+        "rank": 6,
+        "shap": "entropy_path",
+        "lime": "domain_age_days"
+      },
+      {
+        "rank": 7,
+        "shap": "url_entropy",
+        "lime": "entropy"
+      },
+      {
+        "rank": 8,
+        "shap": "IsHTTPS",
+        "lime": "has_mx_record"
+      }
+    ],
+    "has_disagreement": true
+  },
+  {
+    "url": "http://secure-login-paypal.com/account/verify",
+    "expected": "phishing",
+    "prediction": 1,
+    "confidence": 0.7855568044786311,
+    "shap_top_features": [
+      "entropy",
+      "url_entropy",
+      "uses_https",
+      "entropy_hostname",
+      "URLSimilarityIndex",
+      "hostname_length",
+      "has_www",
+      "has_ns_record"
+    ],
+    "lime_top_features": [
+      "hostname_length",
+      "URLSimilarityIndex",
+      "entropy_hostname",
+      "url_entropy",
+      "uses_https",
+      "entropy_url",
+      "entropy_path",
+      "dns_resolves"
+    ],
+    "ranking_disagreements": [
+      {
+        "rank": 1,
+        "shap": "entropy",
+        "lime": "hostname_length"
+      },
+      {
+        "rank": 2,
+        "shap": "url_entropy",
+        "lime": "URLSimilarityIndex"
+      },
+      {
+        "rank": 3,
+        "shap": "uses_https",
+        "lime": "entropy_hostname"
+      },
+      {
+        "rank": 4,
+        "shap": "entropy_hostname",
+        "lime": "url_entropy"
+      },
+      {
+        "rank": 5,
+        "shap": "URLSimilarityIndex",
+        "lime": "uses_https"
+      },
+      {
+        "rank": 6,
+        "shap": "hostname_length",
+        "lime": "entropy_url"
+      },
+      {
+        "rank": 7,
+        "shap": "has_www",
+        "lime": "entropy_path"
+      },
+      {
+        "rank": 8,
+        "shap": "has_ns_record",
+        "lime": "dns_resolves"
+      }
+    ],
+    "has_disagreement": true
+  },
+  {
+    "url": "http://apple-id-icloud-support.net/login",
+    "expected": "phishing",
+    "prediction": 1,
+    "confidence": 0.7607823472823472,
+    "shap_top_features": [
+      "url_entropy",
+      "entropy",
+      "hostname_length",
+      "uses_https",
+      "URLSimilarityIndex",
+      "entropy_hostname",
+      "has_www",
+      "has_ns_record"
+    ],
+    "lime_top_features": [
+      "hostname_length",
+      "URLSimilarityIndex",
+      "entropy_hostname",
+      "url_entropy",
+      "entropy_url",
+      "uses_https",
+      "dns_resolves",
+      "has_ns_record"
+    ],
+    "ranking_disagreements": [
+      {
+        "rank": 1,
+        "shap": "url_entropy",
+        "lime": "hostname_length"
+      },
+      {
+        "rank": 2,
+        "shap": "entropy",
+        "lime": "URLSimilarityIndex"
+      },
+      {
+        "rank": 3,
+        "shap": "hostname_length",
+        "lime": "entropy_hostname"
+      },
+      {
+        "rank": 4,
+        "shap": "uses_https",
+        "lime": "url_entropy"
+      },
+      {
+        "rank": 5,
+        "shap": "URLSimilarityIndex",
+        "lime": "entropy_url"
+      },
+      {
+        "rank": 6,
+        "shap": "entropy_hostname",
+        "lime": "uses_https"
+      },
+      {
+        "rank": 7,
+        "shap": "has_www",
+        "lime": "dns_resolves"
+      }
+    ],
+    "has_disagreement": true
+  },
+  {
+    "url": "https://netflix-account-update.xyz/secure",
+    "expected": "phishing",
+    "prediction": 1,
+    "confidence": 0.7729960317460318,
+    "shap_top_features": [
+      "url_entropy",
+      "entropy",
+      "hostname_length",
+      "entropy_hostname",
+      "URLSimilarityIndex",
+      "has_ns_record",
+      "has_www",
+      "has_mx_record"
+    ],
+    "lime_top_features": [
+      "hostname_length",
+      "URLSimilarityIndex",
+      "entropy_hostname",
+      "url_entropy",
+      "entropy_url",
+      "uses_https",
+      "dns_resolves",
+      "entropy"
+    ],
+    "ranking_disagreements": [
+      {
+        "rank": 1,
+        "shap": "url_entropy",
+        "lime": "hostname_length"
+      },
+      {
+        "rank": 2,
+        "shap": "entropy",
+        "lime": "URLSimilarityIndex"
+      },
+      {
+        "rank": 3,
+        "shap": "hostname_length",
+        "lime": "entropy_hostname"
+      },
+      {
+        "rank": 4,
+        "shap": "entropy_hostname",
+        "lime": "url_entropy"
+      },
+      {
+        "rank": 5,
+        "shap": "URLSimilarityIndex",
+        "lime": "entropy_url"
+      },
+      {
+        "rank": 6,
+        "shap": "has_ns_record",
+        "lime": "uses_https"
+      },
+      {
+        "rank": 7,
+        "shap": "has_www",
+        "lime": "dns_resolves"
+      },
+      {
+        "rank": 8,
+        "shap": "has_mx_record",
+        "lime": "entropy"
+      }
+    ],
+    "has_disagreement": true
+  },
+  {
+    "url": "http://bankofamerica-secure-login.com/signin",
+    "expected": "phishing",
+    "prediction": 1,
+    "confidence": 0.7720365652865653,
+    "shap_top_features": [
+      "hostname_length",
+      "url_entropy",
+      "entropy",
+      "uses_https",
+      "entropy_hostname",
+      "URLSimilarityIndex",
+      "has_www",
+      "IsHTTPS"
+    ],
+    "lime_top_features": [
+      "hostname_length",
+      "URLSimilarityIndex",
+      "entropy_hostname",
+      "url_entropy",
+      "entropy_url",
+      "dns_resolves",
+      "entropy",
+      "has_ns_record"
+    ],
+    "ranking_disagreements": [
+      {
+        "rank": 2,
+        "shap": "url_entropy",
+        "lime": "URLSimilarityIndex"
+      },
+      {
+        "rank": 3,
+        "shap": "entropy",
+        "lime": "entropy_hostname"
+      },
+      {
+        "rank": 4,
+        "shap": "uses_https",
+        "lime": "url_entropy"
+      },
+      {
+        "rank": 5,
+        "shap": "entropy_hostname",
+        "lime": "entropy_url"
+      },
+      {
+        "rank": 6,
+        "shap": "URLSimilarityIndex",
+        "lime": "dns_resolves"
+      },
+      {
+        "rank": 7,
+        "shap": "has_www",
+        "lime": "entropy"
+      },
+      {
+        "rank": 8,
+        "shap": "IsHTTPS",
+        "lime": "has_ns_record"
+      }
+    ],
+    "has_disagreement": true
+  },
+  {
+    "url": "http://microsoft-office365-renewal.com/verify",
+    "expected": "phishing",
+    "prediction": 1,
+    "confidence": 0.7777050264550265,
+    "shap_top_features": [
+      "url_entropy",
+      "hostname_length",
+      "entropy",
+      "entropy_hostname",
+      "URLSimilarityIndex",
+      "uses_https",
+      "has_www",
+      "IsHTTPS"
+    ],
+    "lime_top_features": [
+      "hostname_length",
+      "URLSimilarityIndex",
+      "entropy_hostname",
+      "url_entropy",
+      "entropy_url",
+      "dns_resolves",
+      "has_ns_record",
+      "entropy"
+    ],
+    "ranking_disagreements": [
+      {
+        "rank": 1,
+        "shap": "url_entropy",
+        "lime": "hostname_length"
+      },
+      {
+        "rank": 2,
+        "shap": "hostname_length",
+        "lime": "URLSimilarityIndex"
+      },
+      {
+        "rank": 3,
+        "shap": "entropy",
+        "lime": "entropy_hostname"
+      },
+      {
+        "rank": 4,
+        "shap": "entropy_hostname",
+        "lime": "url_entropy"
+      },
+      {
+        "rank": 5,
+        "shap": "URLSimilarityIndex",
+        "lime": "entropy_url"
+      },
+      {
+        "rank": 6,
+        "shap": "uses_https",
+        "lime": "dns_resolves"
+      },
+      {
+        "rank": 7,
+        "shap": "has_www",
+        "lime": "has_ns_record"
+      },
+      {
+        "rank": 8,
+        "shap": "IsHTTPS",
+        "lime": "entropy"
+      }
+    ],
+    "has_disagreement": true
+  },
+  {
+    "url": "http://0.0.0.0.example.com/login",
+    "expected": "phishing",
+    "prediction": 1,
+    "confidence": 0.5568012854591802,
+    "shap_top_features": [
+      "entropy",
+      "url_entropy",
+      "domain_age_days",
+      "uses_https",
+      "URLSimilarityIndex",
+      "has_www",
+      "has_mx_record",
+      "has_ns_record"
+    ],
+    "lime_top_features": [
+      "URLSimilarityIndex",
+      "entropy_hostname",
+      "url_entropy",
+      "entropy_url",
+      "uses_https",
+      "dns_resolves",
+      "has_ns_record",
+      "domain_age_days"
+    ],
+    "ranking_disagreements": [
+      {
+        "rank": 1,
+        "shap": "entropy",
+        "lime": "URLSimilarityIndex"
+      },
+      {
+        "rank": 2,
+        "shap": "url_entropy",
+        "lime": "entropy_hostname"
+      },
+      {
+        "rank": 3,
+        "shap": "domain_age_days",
+        "lime": "url_entropy"
+      },
+      {
+        "rank": 4,
+        "shap": "uses_https",
+        "lime": "entropy_url"
+      },
+      {
+        "rank": 5,
+        "shap": "URLSimilarityIndex",
+        "lime": "uses_https"
+      },
+      {
+        "rank": 6,
+        "shap": "has_www",
+        "lime": "dns_resolves"
+      },
+      {
+        "rank": 7,
+        "shap": "has_mx_record",
+        "lime": "has_ns_record"
+      },
+      {
+        "rank": 8,
+        "shap": "has_ns_record",
+        "lime": "domain_age_days"
+      }
+    ],
+    "has_disagreement": true
+  },
+  {
+    "url": "https://bit.ly/3xyz123",
+    "expected": "suspicious",
+    "prediction": 0,
+    "confidence": 0.5384616542871185,
+    "shap_top_features": [
+      "entropy",
+      "has_www",
+      "url_entropy",
+      "URLSimilarityIndex",
+      "domain_age_days",
+      "entropy_url",
+      "hostname_length",
+      "has_mx_record"
+    ],
+    "lime_top_features": [
+      "hostname_length",
+      "url_entropy",
+      "entropy_hostname",
+      "uses_https",
+      "entropy_url",
+      "dns_resolves",
+      "domain_age_days",
+      "has_mx_record"
+    ],
+    "ranking_disagreements": [
+      {
+        "rank": 1,
+        "shap": "entropy",
+        "lime": "hostname_length"
+      },
+      {
+        "rank": 2,
+        "shap": "has_www",
+        "lime": "url_entropy"
+      },
+      {
+        "rank": 3,
+        "shap": "url_entropy",
+        "lime": "entropy_hostname"
+      },
+      {
+        "rank": 4,
+        "shap": "URLSimilarityIndex",
+        "lime": "uses_https"
+      },
+      {
+        "rank": 5,
+        "shap": "domain_age_days",
+        "lime": "entropy_url"
+      },
+      {
+        "rank": 6,
+        "shap": "entropy_url",
+        "lime": "dns_resolves"
+      },
+      {
+        "rank": 7,
+        "shap": "hostname_length",
+        "lime": "domain_age_days"
+      }
+    ],
+    "has_disagreement": true
+  },
+  {
+    "url": "http://example.com@evil.com/login",
+    "expected": "phishing",
+    "prediction": 1,
+    "confidence": 0.6700518463018463,
+    "shap_top_features": [
+      "entropy",
+      "url_entropy",
+      "uses_https",
+      "URLSimilarityIndex",
+      "has_ns_record",
+      "has_www",
+      "has_mx_record",
+      "dns_resolves"
+    ],
+    "lime_top_features": [
+      "hostname_length",
+      "URLSimilarityIndex",
+      "entropy_hostname",
+      "url_entropy",
+      "entropy_url",
+      "dns_resolves",
+      "has_ns_record",
+      "entropy"
+    ],
+    "ranking_disagreements": [
+      {
+        "rank": 1,
+        "shap": "entropy",
+        "lime": "hostname_length"
+      },
+      {
+        "rank": 2,
+        "shap": "url_entropy",
+        "lime": "URLSimilarityIndex"
+      },
+      {
+        "rank": 3,
+        "shap": "uses_https",
+        "lime": "entropy_hostname"
+      },
+      {
+        "rank": 4,
+        "shap": "URLSimilarityIndex",
+        "lime": "url_entropy"
+      },
+      {
+        "rank": 5,
+        "shap": "has_ns_record",
+        "lime": "entropy_url"
+      },
+      {
+        "rank": 6,
+        "shap": "has_www",
+        "lime": "dns_resolves"
+      },
+      {
+        "rank": 7,
+        "shap": "has_mx_record",
+        "lime": "has_ns_record"
+      },
+      {
+        "rank": 8,
+        "shap": "dns_resolves",
+        "lime": "entropy"
+      }
+    ],
+    "has_disagreement": true
+  }
+]

@@ -1,0 +1,131 @@
+"""
+AI Security Agent Service
+----------------------------
+Uses self-hosted Ollama (Llama 3.1 8B) for generating explanations
+based on actual SHAP values.
+
+Why Ollama over paid APIs:
+- Self-hosted, no API key dependencies
+- Runs locally, no external service calls
+- Open-source models (Llama 3.1, Qwen2.5, etc.)
+- No cost, no rate limits, full control
+
+Install Ollama: https://ollama.com/download
+Pull model: ollama pull llama3.1
+
+Set in your .env:
+    OLLAMA_BASE_URL=http://localhost:11434 (default)
+    OLLAMA_MODEL=llama3.1 (default)
+"""
+
+from __future__ import annotations
+
+import os
+
+import requests
+
+OLLAMA_BASE_URL = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434")
+OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "llama3.1")
+
+
+def _fallback_explanation(url: str, prediction: str, top_shap_features: list[dict]) -> str:
+    """No-LLM fallback: builds a readable explanation directly from SHAP values."""
+    if not top_shap_features:
+        return f"The model classified '{url}' as {prediction}, but no SHAP breakdown was available."
+
+    lines = [f"The model classified '{url}' as {prediction}. The main contributing factors were:"]
+    for feat in top_shap_features[:5]:
+        direction = "increased" if feat["shap_value"] > 0 else "decreased"
+        lines.append(
+            f"- {feat['feature']} = {feat['value']} ({direction} phishing likelihood, "
+            f"SHAP impact: {feat['shap_value']:.4f})"
+        )
+    return "\n".join(lines)
+
+
+def explain_prediction(
+    url: str,
+    prediction: str,
+    confidence: float,
+    risk_level: str,
+    risk_override_reason: str | None,
+    top_shap_features: list[dict],
+) -> str:
+    """
+    top_shap_features: list of dicts like
+        [{"feature": "domain_age_days", "value": 3, "shap_value": 0.42}, ...]
+    sorted by absolute SHAP impact, most important first.
+
+    Returns a natural-language explanation GROUNDED in the actual SHAP values —
+    not a generic narration of the raw feature JSON.
+    """
+    # Generate verdict line based on risk_level
+    verdict_map = {
+        "safe": "✅ SAFE — no significant risk signals detected.",
+        "low_risk": "⚠️ LOW RISK — proceed with caution.",
+        "suspicious": "⚠️ SUSPICIOUS — not safe to trust without further checking.",
+        "high_risk": "🚫 NOT SAFE — this URL shows strong phishing indicators.",
+    }
+    verdict = verdict_map.get(risk_level, "⚠️ UNKNOWN — unable to determine risk level.")
+
+    # If there's an override reason, modify the verdict
+    if risk_override_reason:
+        if risk_level == "high_risk":
+            verdict = f"🚫 NOT SAFE — {risk_override_reason}"
+        elif risk_level == "suspicious":
+            verdict = f"⚠️ SUSPICIOUS — {risk_override_reason}"
+
+    # Build SHAP summary — used for the Ollama prompt and as context
+    shap_summary = "\n".join(
+        f"- {f['feature']} = {f['value']} (SHAP contribution: {f['shap_value']:+.4f}, "
+        f"{'pushes toward phishing' if f['shap_value'] > 0 else 'pushes toward legitimate'})"
+        for f in top_shap_features[:8]
+    )
+
+    prompt = f"""You are a security analyst explaining a phishing-detection model's decision.
+
+URL analyzed: {url}
+Model prediction: {prediction}
+Model confidence: {confidence:.1%}
+Risk level: {risk_level}
+{f'Override reason: {risk_override_reason}' if risk_override_reason else ''}
+
+The model's SHAP explanation (actual per-prediction feature attributions, most important first):
+{shap_summary}
+
+Start your response with this exact verdict line: "{verdict}"
+
+Then write a 3-4 sentence explanation of WHY the model reached this decision, grounded strictly in
+the SHAP values above. Do not invent details not present in the SHAP data. Do not just restate
+the feature list — explain what the pattern means from a phishing-detection perspective.
+{f'Note: The risk level was overridden due to: {risk_override_reason}' if risk_override_reason else ''}
+"""
+
+    try:
+        response = requests.post(
+            f"{OLLAMA_BASE_URL}/api/generate",
+            json={
+                "model": OLLAMA_MODEL,
+                "prompt": prompt,
+                "stream": False,
+                "options": {
+                    "temperature": 0.3,
+                    "num_predict": 300,
+                }
+            },
+            timeout=30
+        )
+        
+        if response.status_code == 200:
+            result = response.json()
+            return result.get("response", "").strip()
+        else:
+            print(f"[ai_agent] Ollama API error: {response.status_code}")
+            fallback = _fallback_explanation(url, prediction, top_shap_features)
+            return f"{verdict}\n\n{fallback}\n\n(Note: AI-generated narrative unavailable — Ollama API error)"
+            
+    except Exception as e:
+        # Never let an LLM outage break the /predict endpoint
+        print(f"[ai_agent] Ollama connection error: {e}")
+        fallback = _fallback_explanation(url, prediction, top_shap_features)
+        return f"{verdict}\n\n{fallback}\n\n(Note: AI-generated narrative unavailable — {e})"

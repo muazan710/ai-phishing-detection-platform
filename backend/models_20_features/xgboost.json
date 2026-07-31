@@ -1,0 +1,32 @@
+{
+  "Model": "Xgboost",
+  "Accuracy": 0.9741034955758883,
+  "Precision": 0.9803209234736692,
+  "Recall": 0.9673722052794216,
+  "F1": 0.9738035213272069,
+  "ROC_AUC": 0.9962011853912865,
+  "Training_Time": 16.35,
+  "feature_count": 20,
+  "feature_order": [
+    "has_www",
+    "has_mx_record",
+    "entropy_path",
+    "HasSocialNet",
+    "URLSimilarityIndex",
+    "entropy",
+    "uses_https",
+    "has_ns_record",
+    "HasCopyrightInfo",
+    "dns_resolves",
+    "hostname_length",
+    "entropy_hostname",
+    "HasDescription",
+    "url_entropy",
+    "creation_year",
+    "has_txt_record",
+    "has_ip",
+    "IsHTTPS",
+    "domain_age_days",
+    "entropy_url"
+  ]
+}

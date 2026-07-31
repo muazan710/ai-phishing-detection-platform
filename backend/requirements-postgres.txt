@@ -1,0 +1,3 @@
+# Install this once to enable PostgreSQL-backed accounts and API keys.
+SQLAlchemy==2.0.46
+psycopg[binary]==3.3.3

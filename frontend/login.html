@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Digital Softs - AI Phishing Detection</title>
+    <link rel="stylesheet" href="css/digital-softs.css">
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+        }
+        .auth-container {
+            width: 100%;
+            max-width: 480px;
+        }
+        .auth-card {
+            background: white;
+            border-radius: 1rem;
+            padding: 2.5rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+        }
+        .logo-section {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        .logo-icon {
+            width: 64px;
+            height: 64px;
+            background: linear-gradient(135deg, #2563eb 0%, #1e40af 100%);
+            border-radius: 1rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1rem;
+            font-size: 2rem;
+        }
+        .logo-text {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #0f172a;
+        }
+        .logo-subtitle {
+            color: #64748b;
+            font-size: 0.875rem;
+            margin-top: 0.5rem;
+        }
+        .tabs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+            padding: 0.5rem;
+            background: #f1f5f9;
+            border-radius: 0.5rem;
+        }
+        .tab-btn {
+            padding: 0.75rem;
+            border: none;
+            background: transparent;
+            border-radius: 0.375rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: #64748b;
+        }
+        .tab-btn.active {
+            background: white;
+            color: #2563eb;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+        }
+        .api-key-box {
+            background: #fef3c7;
+            border: 1px solid #fcd34d;
+            border-radius: 0.5rem;
+            padding: 1rem;
+            margin-top: 1rem;
+            display: none;
+        }
+        .api-key-box h4 {
+            color: #92400e;
+            font-size: 0.875rem;
+            margin-bottom: 0.5rem;
+        }
+        .api-key-box code {
+            display: block;
+            background: #fef9c3;
+            padding: 0.75rem;
+            border-radius: 0.375rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+            word-break: break-all;
+            margin-bottom: 0.5rem;
+            color: #92400e;
+        }
+        .api-key-box .notice {
+            font-size: 0.75rem;
+            color: #92400e;
+        }
+        .guest-link {
+            display: block;
+            text-align: center;
+            margin-top: 1.5rem;
+            color: #64748b;
+            text-decoration: none;
+            font-size: 0.875rem;
+        }
+        .guest-link:hover {
+            color: #2563eb;
+        }
+    </style>
+</head>
+<body>
+    <div class="auth-container">
+        <div class="auth-card fade-in">
+            <div class="logo-section">
+                <div class="logo-icon">🛡️</div>
+                <div class="logo-text">Digital Softs</div>
+                <div class="logo-subtitle">AI Phishing Detection Platform</div>
+            </div>
+
+            <div class="tabs">
+                <button class="tab-btn active" id="login-tab">Login</button>
+                <button class="tab-btn" id="signup-tab">Sign Up</button>
+            </div>
+
+            <form id="auth-form">
+                <div class="form-group" id="name-group" style="display: none;">
+                    <label for="name">Full Name</label>
+                    <input type="text" id="name" name="name" placeholder="John Doe">
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Email Address</label>
+                    <input type="email" id="email" name="email" placeholder="john@example.com" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" name="password" placeholder="••••••••" required>
+                </div>
+
+                <button type="submit" class="btn btn-primary" id="submit-btn" style="width: 100%;">
+                    Login
+                </button>
+            </form>
+
+            <div id="message" class="alert" style="display: none;"></div>
+
+            <div class="api-key-box" id="api-key-box">
+                <h4>🔑 Your API Key</h4>
+                <code id="api-key-value"></code>
+                <p class="notice">Save this key now - it won't be shown again.</p>
+            </div>
+
+            <a href="/" class="guest-link">Continue as Guest →</a>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:8000';
+        let isSignup = false;
+
+        const loginTab = document.getElementById('login-tab');
+        const signupTab = document.getElementById('signup-tab');
+        const nameGroup = document.getElementById('name-group');
+        const submitBtn = document.getElementById('submit-btn');
+        const message = document.getElementById('message');
+        const apiKeyBox = document.getElementById('api-key-box');
+        const apiKeyValue = document.getElementById('api-key-value');
+
+        loginTab.addEventListener('click', () => {
+            isSignup = false;
+            loginTab.classList.add('active');
+            signupTab.classList.remove('active');
+            nameGroup.style.display = 'none';
+            submitBtn.textContent = 'Login';
+            document.getElementById('name').required = false;
+            message.style.display = 'none';
+            apiKeyBox.style.display = 'none';
+        });
+
+        signupTab.addEventListener('click', () => {
+            isSignup = true;
+            signupTab.classList.add('active');
+            loginTab.classList.remove('active');
+            nameGroup.style.display = 'block';
+            submitBtn.textContent = 'Create Account';
+            document.getElementById('name').required = true;
+            message.style.display = 'none';
+            apiKeyBox.style.display = 'none';
+        });
+
+        document.getElementById('auth-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const name = document.getElementById('name').value;
+            
+            submitBtn.disabled = true;
+            message.style.display = 'none';
+            apiKeyBox.style.display = 'none';
+            
+            try {
+                const endpoint = isSignup ? '/auth/signup' : '/auth/login';
+                const payload = isSignup ? { name, email, password } : { email, password };
+                
+                const response = await fetch(`${API_BASE}${endpoint}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                
+                const data = await response.json();
+                
+                if (!response.ok) {
+                    throw new Error(data.detail || 'Authentication failed');
+                }
+                
+                // Success
+                message.className = 'alert alert-success';
+                message.textContent = isSignup ? 'Account created successfully!' : 'Login successful!';
+                message.style.display = 'block';
+                
+                // Store token
+                localStorage.setItem('auth_token', data.token);
+                localStorage.setItem('user_name', data.user.name);
+                localStorage.setItem('user_email', data.user.email);
+                if (data.api_key) {
+                    localStorage.setItem('api_key', data.api_key);
+                }
+                
+                // Show API key if signup or login
+                if (data.api_key) {
+                    apiKeyValue.textContent = data.api_key;
+                    apiKeyBox.style.display = 'block';
+                }
+                
+                // Redirect to dashboard
+                setTimeout(() => {
+                    window.location.href = '/dashboard';
+                }, isSignup ? 3000 : 1500);
+                
+            } catch (error) {
+                message.className = 'alert alert-danger';
+                message.textContent = error.message;
+                message.style.display = 'block';
+            } finally {
+                submitBtn.disabled = false;
+            }
+        });
+    </script>
+</body>
+</html>

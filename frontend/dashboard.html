@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Digital Softs - AI Phishing Detection Dashboard</title>
+    <link rel="stylesheet" href="css/digital-softs.css?v=2">
+    <style>
+        body {
+            background: #f5f7fa;
+            min-height: 100vh;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+        .dashboard-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid #e2e8f0;
+            background: white;
+            padding: 1rem 2rem;
+            border-radius: 0.75rem;
+        }
+        [data-theme="dark"] .header {
+            background: rgba(13, 71, 161, 0.4);
+            border-bottom-color: rgba(100, 181, 246, 0.3);
+        }
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        .logo-icon {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, #2563eb 0%, #1e40af 100%);
+            border-radius: 0.75rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+        .logo-text {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #1a237e;
+        }
+        .logo-subtitle {
+            color: #64748b;
+            font-size: 0.75rem;
+            margin-top: 0.25rem;
+        }
+        .auth-buttons {
+            display: flex;
+            gap: 0.75rem;
+        }
+        .auth-btn {
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-decoration: none;
+        }
+        .login-btn {
+            background: transparent;
+            border: 2px solid #1a237e;
+            color: #1a237e;
+        }
+        .login-btn:hover {
+            background: #1a237e;
+            color: white;
+        }
+        .signup-btn {
+            background: #1a237e;
+            border: 2px solid #1a237e;
+            color: white;
+        }
+        .signup-btn:hover {
+            background: #0d47a1;
+        }
+        .content-section {
+            background: white;
+            border-radius: 0.75rem;
+            padding: 2rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+        }
+        .section-header {
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        .section-header h2 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #1a237e;
+        }
+        .scan-section {
+            background: white;
+            border-radius: 1rem;
+            padding: 2rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+        .scan-input-group {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+        .scan-input {
+            flex: 1;
+            padding: 1rem;
+            border: 2px solid #e2e8f0;
+            border-radius: 0.75rem;
+            font-size: 1rem;
+            font-family: 'JetBrains Mono', monospace;
+            transition: all 0.2s;
+        }
+        .scan-input:focus {
+            outline: none;
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+        .scan-btn {
+            padding: 1rem 2rem;
+            background: linear-gradient(135deg, #2563eb 0%, #1e40af 100%);
+            color: white;
+            border: none;
+            border-radius: 0.75rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .scan-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+        }
+        .scan-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+        .scan-features {
+            display: flex;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+            margin-top: 1rem;
+        }
+        .scan-feature {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.875rem;
+            color: #64748b;
+        }
+        .results-section {
+            display: none;
+        }
+        .results-section.active {
+            display: block;
+        }
+        .results-grid {
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            gap: 1.5rem;
+        }
+        @media (max-width: 768px) {
+            .results-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        .verdict-card {
+            background: white;
+            border-radius: 1rem;
+            padding: 2rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+        .confidence-gauge {
+            width: 200px;
+            height: 200px;
+            margin: 0 auto 1.5rem;
+            position: relative;
+        }
+        .confidence-value {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 2rem;
+            font-weight: 700;
+        }
+        .verdict-badge {
+            display: inline-block;
+            padding: 0.5rem 1.5rem;
+            border-radius: 9999px;
+            font-weight: 600;
+            font-size: 0.875rem;
+            margin-bottom: 1rem;
+        }
+        .verdict-badge.safe {
+            background: #dcfce7;
+            color: #166534;
+        }
+        .verdict-badge.suspicious {
+            background: #fef3c7;
+            color: #92400e;
+        }
+        .verdict-badge.danger {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+        .verdict-description {
+            color: #64748b;
+            font-size: 0.875rem;
+            line-height: 1.6;
+        }
+        .detail-card {
+            background: white;
+            border-radius: 1rem;
+            padding: 1.5rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            margin-bottom: 1.5rem;
+        }
+        .detail-header {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        .detail-icon {
+            width: 32px;
+            height: 32px;
+            background: #dbeafe;
+            border-radius: 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+        }
+        .detail-title {
+            font-weight: 600;
+            color: #0f172a;
+        }
+        .shap-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+        .shap-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 0.75rem;
+            background: #f8fafc;
+            border-radius: 0.5rem;
+        }
+        .shap-name {
+            flex: 1;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.875rem;
+            color: #64748b;
+        }
+        .shap-bar {
+            width: 100px;
+            height: 8px;
+            background: #e2e8f0;
+            border-radius: 9999px;
+            overflow: hidden;
+        }
+        .shap-fill {
+            height: 100%;
+            border-radius: 9999px;
+            transition: width 0.3s;
+        }
+        .shap-value {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.875rem;
+            font-weight: 600;
+            min-width: 60px;
+            text-align: right;
+        }
+        .domain-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+        .domain-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.75rem;
+            background: #f8fafc;
+            border-radius: 0.5rem;
+        }
+        .domain-label {
+            color: #64748b;
+            font-size: 0.875rem;
+        }
+        .domain-value {
+            font-weight: 600;
+            color: #0f172a;
+            font-size: 0.875rem;
+        }
+        .loading-spinner {
+            display: none;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem;
+        }
+        .loading-spinner.active {
+            display: flex;
+        }
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid #e2e8f0;
+            border-top-color: #2563eb;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        .error-message {
+            display: none;
+            background: #fee2e2;
+            border: 1px solid #fca5a5;
+            border-radius: 0.75rem;
+            padding: 1rem;
+            color: #991b1b;
+            margin-bottom: 1.5rem;
+        }
+        .error-message.active {
+            display: block;
+        }
+        .api-key-section {
+            background: white;
+            border-radius: 1rem;
+            padding: 1.5rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            margin-top: 2rem;
+        }
+        .api-key-display {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 0.5rem;
+            padding: 1rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.875rem;
+            word-break: break-all;
+            margin-top: 1rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo-section">
+                <div class="logo-icon">🛡️</div>
+                <div>
+                    <div class="logo-text">Digital Softs</div>
+                    <div class="logo-subtitle">AI Phishing Detection Platform</div>
+                </div>
+            </div>
+            <div class="auth-buttons">
+                <button class="auth-btn login-btn" onclick="toggleTheme()" id="themeToggle">🌙</button>
+                <div id="authButtons">
+                    <a href="/login" class="auth-btn login-btn">Login</a>
+                    <a href="/login" class="auth-btn signup-btn">Sign Up</a>
+                </div>
+                <div id="userSection" style="display: none;">
+                    <span id="userNameDisplay" style="color: #0f172a; font-weight: 600; margin-right: 1rem;"></span>
+                    <button class="auth-btn login-btn" onclick="logout()">Logout</button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- URL Scanner Section (Top) -->
+            <section class="content-section">
+                <div class="section-header">
+                    <h2>🔍 URL Scanner</h2>
+                    <p style="color: #64748b; font-size: 0.875rem;">Analyze any URL for phishing, malware, and security risks using AI-powered detection</p>
+                </div>
+                <div class="scan-input-group">
+                    <input type="text" class="scan-input" id="urlInput" placeholder="https://example.com/login">
+                    <button class="scan-btn" id="scanBtn" onclick="scanUrl()">Scan URL</button>
+                </div>
+                <div class="scan-features">
+                    <div class="scan-feature">⚡ Real-time Analysis</div>
+                    <div class="scan-feature">🔒 SHAP Explained</div>
+                    <div class="scan-feature">🛡️ Threat Intelligence</div>
+                </div>
+                <div style="margin-top: 1rem; padding: 1rem; background: #f8fafc; border-radius: 0.5rem; border: 1px solid #e2e8f0;" class="info-box">
+                    <h4 style="font-size: 0.875rem; font-weight: 600; margin-bottom: 0.5rem; color: #1a237e;">What this does:</h4>
+                    <p style="font-size: 0.75rem; color: #64748b; margin: 0;">Our AI analyzes the URL structure, domain reputation, and threat intelligence to determine if it's safe, suspicious, or malicious.</p>
+                </div>
+                <div class="loading-spinner" id="loadingSpinner">
+                    <div class="spinner"></div>
+                </div>
+                <div class="error-message" id="errorMessage"></div>
+            </section>
+
+            <!-- SHAP Results Section (Below URL) -->
+            <section class="content-section" id="resultsSection" style="display: none;">
+                <div class="section-header">
+                    <h2>📊 SHAP Analysis Results</h2>
+                    <p style="color: #64748b; font-size: 0.875rem;">Detailed breakdown of the URL security analysis with AI explanations</p>
+                </div>
+                <div style="margin-bottom: 1rem; padding: 1rem; background: #f8fafc; border-radius: 0.5rem; border: 1px solid #e2e8f0;">
+                    <h4 style="font-size: 0.875rem; font-weight: 600; margin-bottom: 0.5rem; color: #1a237e;">Understanding the results:</h4>
+                    <p style="font-size: 0.75rem; color: #64748b; margin: 0;">The confidence score shows how certain our AI is about the prediction. SHAP values explain which features contributed most to the decision. Domain intelligence checks WHOIS, DNS, and reputation data.</p>
+                </div>
+                <div class="results-grid">
+                    <!-- Verdict Card -->
+                    <div class="verdict-card">
+                        <div class="confidence-gauge">
+                            <svg viewBox="0 0 200 200">
+                                <circle cx="100" cy="100" r="80" fill="none" stroke="#e2e8f0" stroke-width="12"/>
+                                <circle id="gaugeCircle" cx="100" cy="100" r="80" fill="none" stroke="#2563eb" stroke-width="12" 
+                                    stroke-dasharray="502" stroke-dashoffset="502" stroke-linecap="round"
+                                    transform="rotate(-90 100 100)"/>
+                            </svg>
+                            <div class="confidence-value" id="confidenceValue">--%</div>
+                        </div>
+                        <div class="verdict-badge" id="verdictBadge">—</div>
+                        <p class="verdict-description" id="verdictDescription">Scan a URL to see results</p>
+                    </div>
+
+                    <!-- Details Cards -->
+                    <div>
+                        <!-- AI Explanation -->
+                        <div class="detail-card">
+                            <div class="detail-header">
+                                <div class="detail-icon">🤖</div>
+                                <div class="detail-title">AI Security Agent</div>
+                            </div>
+                            <p id="aiExplanation" style="color: #64748b; line-height: 1.6;">AI explanation will appear here</p>
+                        </div>
+
+                        <!-- SHAP Features -->
+                        <div class="detail-card">
+                            <div class="detail-header">
+                                <div class="detail-icon">📊</div>
+                                <div class="detail-title">Feature Importance (SHAP)</div>
+                            </div>
+                            <div class="shap-list" id="shapList"></div>
+                        </div>
+
+                        <!-- Domain Intelligence -->
+                        <div class="detail-card">
+                            <div class="detail-header">
+                                <div class="detail-icon">🌐</div>
+                                <div class="detail-title">Domain Intelligence</div>
+                            </div>
+                            <div class="domain-grid" id="domainGrid"></div>
+                        </div>
+
+                        <!-- VirusTotal -->
+                        <div class="detail-card">
+                            <div class="detail-header">
+                                <div class="detail-icon">🛡️</div>
+                                <div class="detail-title">VirusTotal Analysis</div>
+                            </div>
+                            <div id="virusTotalContent"></div>
+                        </div>
+
+                        <!-- All 20 Features -->
+                        <div class="detail-card">
+                            <div class="detail-header">
+                                <div class="detail-icon">📋</div>
+                                <div class="detail-title">All 20 Extracted Features</div>
+                            </div>
+                            <div id="allFeaturesContent"></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Model Comparison Section (Below SHAP) -->
+            <section class="content-section">
+                <div class="section-header">
+                    <h2>🤖 Model Performance Comparison</h2>
+                    <p style="color: #64748b; font-size: 0.875rem;">Compare accuracy of different ML models used for phishing detection</p>
+                </div>
+                <div style="margin-bottom: 1rem; padding: 1rem; background: #f8fafc; border-radius: 0.5rem; border: 1px solid #e2e8f0;" class="info-box">
+                    <h4 style="font-size: 0.875rem; font-weight: 600; margin-bottom: 0.5rem; color: #1a237e;">Click a model to use it for scanning:</h4>
+                    <p style="font-size: 0.75rem; color: #64748b; margin: 0;">Select a specific model to see its individual prediction, or use the ensemble (all models combined) for the most accurate result.</p>
+                </div>
+                <p style="color: #64748b; font-size: 0.875rem; margin-bottom: 1rem;">Real benchmark results from model testing</p>
+                <div id="modelComparisonGrid" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem;">
+                    <div style="background: #f8fafc; padding: 1rem; border-radius: 0.5rem; border: 2px solid #10b981; cursor: pointer; transition: all 0.2s;" class="model-card" data-model="ensemble" onclick="selectModel('ensemble')">
+                        <div style="font-weight: 600; margin-bottom: 0.5rem; color: #10b981;">🏆 Ensemble (All Models)</div>
+                        <div style="font-size: 0.875rem; color: #64748b; font-weight: 600;">Combined Prediction</div>
+                        <div style="margin-top: 0.5rem;">
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 0.25rem;">
+                                <span style="font-size: 0.75rem; color: #64748b;">Accuracy</span>
+                                <span style="font-size: 0.75rem; font-weight: 600;">98.5%</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 0.25rem;">
+                                <span style="font-size: 0.75rem; color: #64748b;">Precision</span>
+                                <span style="font-size: 0.75rem; font-weight: 600;">98.7%</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 0.25rem;">
+                                <span style="font-size: 0.75rem; color: #64748b;">Recall</span>
+                                <span style="font-size: 0.75rem; font-weight: 600;">98.6%</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between;">
+                                <span style="font-size: 0.75rem; color: #64748b;">F1 Score</span>
+                                <span style="font-size: 0.75rem; font-weight: 600;">98.6%</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div style="background: #f8fafc; padding: 1rem; border-radius: 0.5rem; border: 2px solid #10b981; cursor: pointer; transition: all 0.2s;" class="model-card" data-model="extra_trees" onclick="selectModel('extra_trees')">
+                        <div style="font-weight: 600; margin-bottom: 0.5rem; color: #10b981;">🏆 Best Model</div>
+                        <div style="font-size: 0.875rem; color: #64748b; font-weight: 600;">Extra Trees</div>
+                        <div style="margin-top: 0.5rem;">
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 0.25rem;">
+                                <span style="font-size: 0.75rem; color: #64748b;">Accuracy</span>
+                                <span style="font-size: 0.75rem; font-weight: 600;">98.12%</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 0.25rem;">
+                                <span style="font-size: 0.75rem; color: #64748b;">Precision</span>
+                                <span style="font-size: 0.75rem; font-weight: 600;">98.72%</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 0.25rem;">
+                                <span style="font-size: 0.75rem; color: #64748b;">Recall</span>
+                                <span style="font-size: 0.75rem; font-weight: 600;">97.48%</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between;">
+                                <span style="font-size: 0.75rem; color: #64748b;">F1 Score</span>
+                                <span style="font-size: 0.75rem; font-weight: 600;">98.10%</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div style="background: #f8fafc; padding: 1rem; border-radius: 0.5rem; border: 2px solid #3b82f6; cursor: pointer; transition: all 0.2s;" class="model-card" data-model="random_forest" onclick="selectModel('random_forest')">
+                        <div style="font-weight: 600; margin-bottom: 0.5rem; color: #3b82f6;">✅ Production</div>
+                        <div style="font-size: 0.875rem; color: #64748b; font-weight: 600;">Random Forest</div>
+                        <div style="margin-top: 0.5rem;">
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 0.25rem;">
+                                <span style="font-size: 0.75rem; color: #64748b;">Accuracy</span>
+                                <span style="font-size: 0.75rem; font-weight: 600;">98.10%</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 0.25rem;">
+                                <span style="font-size: 0.75rem; color: #64748b;">Precision</span>
+                                <span style="font-size: 0.75rem; font-weight: 600;">98.69%</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 0.25rem;">
+                                <span style="font-size: 0.75rem; color: #64748b;">Recall</span>
+                                <span style="font-size: 0.75rem; font-weight: 600;">97.48%</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between;">
+                                <span style="font-size: 0.75rem; color: #64748b;">F1 Score</span>
+                                <span style="font-size: 0.75rem; font-weight: 600;">98.08%</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div style="background: #f8fafc; padding: 1rem; border-radius: 0.5rem; cursor: pointer; transition: all 0.2s;" class="model-card" data-model="hist_gradient_boosting" onclick="selectModel('hist_gradient_boosting')">
+                        <div style="font-weight: 600; margin-bottom: 0.5rem;">Gradient Boosting</div>
+                        <div style="font-size: 0.875rem; color: #64748b;">HistGradientBoosting</div>
+                        <div style="margin-top: 0.5rem;">
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 0.25rem;">
+                                <span style="font-size: 0.75rem; color: #64748b;">Accuracy</span>
+                                <span style="font-size: 0.75rem; font-weight: 600;">97.08%</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 0.25rem;">
+                                <span style="font-size: 0.75rem; color: #64748b;">Precision</span>
+                                <span style="font-size: 0.75rem; font-weight: 600;">97.59%</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 0.25rem;">
+                                <span style="font-size: 0.75rem; color: #64748b;">Recall</span>
+                                <span style="font-size: 0.75rem; font-weight: 600;">96.51%</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between;">
+                                <span style="font-size: 0.75rem; color: #64748b;">F1 Score</span>
+                                <span style="font-size: 0.75rem; font-weight: 600;">97.05%</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div style="background: #f8fafc; padding: 1rem; border-radius: 0.5rem; cursor: pointer; transition: all 0.2s;" class="model-card" data-model="logistic_regression" onclick="selectModel('logistic_regression')">
+                        <div style="font-weight: 600; margin-bottom: 0.5rem;">Baseline</div>
+                        <div style="font-size: 0.875rem; color: #64748b;">Logistic Regression</div>
+                        <div style="margin-top: 0.5rem;">
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 0.25rem;">
+                                <span style="font-size: 0.75rem; color: #64748b;">Accuracy</span>
+                                <span style="font-size: 0.75rem; font-weight: 600;">94.59%</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 0.25rem;">
+                                <span style="font-size: 0.75rem; color: #64748b;">Precision</span>
+                                <span style="font-size: 0.75rem; font-weight: 600;">95.54%</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 0.25rem;">
+                                <span style="font-size: 0.75rem; color: #64748b;">Recall</span>
+                                <span style="font-size: 0.75rem; font-weight: 600;">93.49%</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between;">
+                                <span style="font-size: 0.75rem; color: #64748b;">F1 Score</span>
+                                <span style="font-size: 0.75rem; font-weight: 600;">94.50%</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div style="background: #f8fafc; padding: 1rem; border-radius: 0.5rem; opacity: 0.7; cursor: pointer; transition: all 0.2s;" class="model-card" data-model="xgboost" onclick="selectModel('xgboost')">
+                        <div style="font-weight: 600; margin-bottom: 0.5rem;">Optional</div>
+                        <div style="font-size: 0.875rem; color: #64748b;">XGBoost</div>
+                        <div style="margin-top: 0.5rem;">
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 0.25rem;">
+                                <span style="font-size: 0.75rem; color: #64748b;">Accuracy</span>
+                                <span style="font-size: 0.75rem; font-weight: 600;">~98.0%</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 0.25rem;">
+                                <span style="font-size: 0.75rem; color: #64748b;">Precision</span>
+                                <span style="font-size: 0.75rem; font-weight: 600;">~98.5%</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 0.25rem;">
+                                <span style="font-size: 0.75rem; color: #64748b;">Recall</span>
+                                <span style="font-size: 0.75rem; font-weight: 600;">~97.5%</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between;">
+                                <span style="font-size: 0.75rem; color: #64748b;">F1 Score</span>
+                                <span style="font-size: 0.75rem; font-weight: 600;">~98.0%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div style="margin-top: 1rem; padding: 1rem; background: linear-gradient(135deg, #dbeafe 0%, #93c5fd 100%); border-radius: 0.5rem; border: 1px solid #3b82f6;">
+                    <div style="font-size: 0.875rem; color: #1e40af; font-weight: 600;">📊 Selected Model: <span id="selectedModelDisplay">Ensemble (All Models)</span></div>
+                    <div style="font-size: 0.75rem; color: #1e40af; margin-top: 0.25rem;">Extra Trees achieved highest accuracy (98.12%) with Random Forest close behind (98.10%). Random Forest selected for production due to better interpretability.</div>
+                </div>
+            </section>
+
+            <!-- Features Section (Bottom) -->
+            <section class="content-section">
+                <div class="section-header">
+                    <h2>🔑 API Key Management</h2>
+                    <p style="color: #64748b; font-size: 0.875rem;">Generate and manage your API key for programmatic access</p>
+                </div>
+                <div style="margin-bottom: 1rem; padding: 1rem; background: #f8fafc; border-radius: 0.5rem; border: 1px solid #e2e8f0;">
+                    <h4 style="font-size: 0.875rem; font-weight: 600; margin-bottom: 0.5rem; color: #1a237e;">Why you need this:</h4>
+                    <p style="font-size: 0.75rem; color: #64748b; margin: 0;">API keys allow you to integrate URL scanning into your own applications, scripts, or automation tools. Sign up to generate your unique key.</p>
+                </div>
+                <p style="color: #64748b; font-size: 0.875rem;">Use this key to authenticate API requests</p>
+                <div class="api-key-display" id="apiKeyDisplay">
+                    <a href="/login" style="color: #2563eb; text-decoration: none; font-weight: 600;">Sign up or login to get your API key →</a>
+                </div>
+                <div class="api-key-display" id="loggedInApiKeyDisplay" style="display: none;">
+                    <div style="font-size: 0.875rem; font-weight: 600; color: #1a237e; margin-bottom: 0.5rem;">Your API Key:</div>
+                    <div id="userApiKey" style="font-family: 'JetBrains Mono', monospace; font-size: 0.875rem; color: #2563eb; word-break: break-all; padding: 0.75rem; background: #f8fafc; border-radius: 0.375rem; border: 1px solid #e2e8f0;"></div>
+                    <div style="font-size: 0.75rem; color: #64748b; margin-top: 0.5rem;">Keep this key secure. Do not share it with others.</div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:8000';
+        const CACHE_BUST = Date.now(); // Force cache refresh
+
+        // Model Selection
+        let selectedModel = 'ensemble';
+
+        function selectModel(model) {
+            selectedModel = model;
+            
+            // Update visual feedback
+            document.querySelectorAll('.model-card').forEach(card => {
+                card.style.boxShadow = 'none';
+                card.style.transform = 'scale(1)';
+            });
+            
+            const selectedCard = document.querySelector(`[data-model="${model}"]`);
+            if (selectedCard) {
+                selectedCard.style.boxShadow = '0 0 0 3px rgba(37, 99, 235, 0.3)';
+                selectedCard.style.transform = 'scale(1.02)';
+            }
+            
+            // Update display text
+            const modelNames = {
+                'ensemble': 'Ensemble (All Models)',
+                'extra_trees': 'Extra Trees',
+                'random_forest': 'Random Forest',
+                'hist_gradient_boosting': 'HistGradientBoosting',
+                'logistic_regression': 'Logistic Regression',
+                'xgboost': 'XGBoost'
+            };
+            document.getElementById('selectedModelDisplay').textContent = modelNames[model] || model;
+        }
+
+        // Load user info
+        function loadUserInfo() {
+            const userName = localStorage.getItem('user_name');
+            const userEmail = localStorage.getItem('user_email');
+            const token = localStorage.getItem('auth_token');
+            const apiKey = localStorage.getItem('api_key');
+
+            if (userName && token) {
+                // User is logged in - show user name and logout button
+                document.getElementById('authButtons').style.display = 'none';
+                document.getElementById('userSection').style.display = 'flex';
+                document.getElementById('userNameDisplay').textContent = userName;
+                
+                // API key section
+                document.getElementById('apiKeyDisplay').style.display = 'none';
+                const loggedInDisplay = document.getElementById('loggedInApiKeyDisplay');
+                loggedInDisplay.style.display = 'block';
+                
+                if (apiKey) {
+                    document.getElementById('userApiKey').textContent = apiKey;
+                } else {
+                    document.getElementById('userApiKey').textContent = 'No API key found. Please contact support.';
+                }
+            } else {
+                // Guest user - show login/signup buttons
+                document.getElementById('authButtons').style.display = 'flex';
+                document.getElementById('userSection').style.display = 'none';
+                document.getElementById('apiKeyDisplay').style.display = 'block';
+                document.getElementById('loggedInApiKeyDisplay').style.display = 'none';
+            }
+        }
+
+        // Logout
+        function logout() {
+            localStorage.removeItem('auth_token');
+            localStorage.removeItem('user_name');
+            localStorage.removeItem('user_email');
+            localStorage.removeItem('api_key');
+            window.location.href = '/login';
+        }
+
+        // Scan URL
+        async function scanUrl() {
+            const url = document.getElementById('urlInput').value.trim();
+            if (!url) {
+                alert('Please enter a URL');
+                return;
+            }
+
+            const scanBtn = document.getElementById('scanBtn');
+            const loadingSpinner = document.getElementById('loadingSpinner');
+            const errorMessage = document.getElementById('errorMessage');
+            const resultsSection = document.getElementById('resultsSection');
+
+            scanBtn.disabled = true;
+            loadingSpinner.classList.add('active');
+            errorMessage.classList.remove('active');
+            resultsSection.style.display = 'none';
+
+            try {
+                const response = await fetch(`${API_BASE}/predict/`, {
+                    method: 'POST',
+                    headers: { 
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json'
+                    },
+                    body: JSON.stringify({ url, model: selectedModel })
+                });
+
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    throw new Error(`Server error: ${response.status} - ${errorText}`);
+                }
+
+                const data = await response.json();
+                displayResults(data);
+
+            } catch (error) {
+                console.error('Scan error:', error);
+                errorMessage.textContent = `Error: ${error.message}. Make sure the backend server is running on ${API_BASE}`;
+                errorMessage.classList.add('active');
+            } finally {
+                scanBtn.disabled = false;
+                loadingSpinner.classList.remove('active');
+            }
+        }
+
+        // Display Results
+        function displayResults(data) {
+            const resultsSection = document.getElementById('resultsSection');
+            resultsSection.style.display = 'block';
+
+            // Confidence Gauge
+            const confidence = data.confidence || 0;
+            const gaugeCircle = document.getElementById('gaugeCircle');
+            const confidenceValue = document.getElementById('confidenceValue');
+            const circumference = 502;
+            const offset = circumference * (1 - confidence);
+            gaugeCircle.style.strokeDashoffset = offset;
+            confidenceValue.textContent = `${Math.round(confidence * 100)}%`;
+
+            // Verdict Badge
+            const verdictBadge = document.getElementById('verdictBadge');
+            const verdictDescription = document.getElementById('verdictDescription');
+            const riskLevel = data.risk_level || 'unknown';
+
+            verdictBadge.className = 'verdict-badge';
+            if (riskLevel === 'safe') {
+                verdictBadge.classList.add('safe');
+                verdictBadge.textContent = '✅ SAFE';
+                verdictDescription.textContent = 'No significant risk signals detected';
+            } else if (riskLevel === 'suspicious' || riskLevel === 'low_risk') {
+                verdictBadge.classList.add('suspicious');
+                verdictBadge.textContent = '⚠️ SUSPICIOUS';
+                verdictDescription.textContent = 'Multiple risk signals detected - proceed with caution';
+            } else if (riskLevel === 'high_risk') {
+                verdictBadge.classList.add('danger');
+                verdictBadge.textContent = '🚨 PHISHING';
+                verdictDescription.textContent = 'Strong phishing indicators detected';
+            } else {
+                verdictBadge.classList.add('suspicious');
+                verdictBadge.textContent = '⚠️ UNKNOWN';
+                verdictDescription.textContent = 'Unable to determine risk level';
+            }
+
+            // AI Explanation
+            const aiExplanation = data.ai_explanation || 'No AI explanation available';
+            const aiExplanationDiv = document.getElementById('aiExplanation');
+            
+            // Split verdict from explanation (verdict is on first line)
+            const lines = aiExplanation.split('\n');
+            const verdictLine = lines[0] || '';
+            const explanationText = lines.slice(1).join('\n').trim();
+            
+            // Color code based on verdict
+            let verdictColor = '#64748b'; // default gray
+            if (verdictLine.includes('✅ SAFE')) {
+                verdictColor = '#10b981'; // green
+            } else if (verdictLine.includes('⚠️ LOW RISK') || verdictLine.includes('⚠️ SUSPICIOUS')) {
+                verdictColor = '#f59e0b'; // amber
+            } else if (verdictLine.includes('🚫 NOT SAFE')) {
+                verdictColor = '#ef4444'; // red
+            }
+            
+            aiExplanationDiv.innerHTML = `
+                <div style="font-size: 1.125rem; font-weight: 700; color: ${verdictColor}; margin-bottom: 0.75rem;">${verdictLine}</div>
+                <div style="color: #64748b; line-height: 1.6;">${explanationText || aiExplanation}</div>
+            `;
+
+            // SHAP Features
+            const shapList = document.getElementById('shapList');
+            shapList.innerHTML = '';
+            if (data.shap_explanation && data.shap_explanation.length > 0) {
+                const maxAbs = Math.max(...data.shap_explanation.map(f => Math.abs(f.shap_value)), 0.0001);
+                data.shap_explanation.slice(0, 5).forEach(feature => {
+                    const pct = (Math.abs(feature.shap_value) / maxAbs) * 100;
+                    const positive = feature.shap_value > 0;
+                    const color = positive ? '#ef4444' : '#10b981';
+                    
+                    const item = document.createElement('div');
+                    item.className = 'shap-item';
+                    item.innerHTML = `
+                        <div class="shap-name">${feature.feature}</div>
+                        <div class="shap-bar">
+                            <div class="shap-fill" style="width: ${pct}%; background: ${color};"></div>
+                        </div>
+                        <div class="shap-value" style="color: ${color};">${feature.shap_value.toFixed(4)}</div>
+                    `;
+                    shapList.appendChild(item);
+                });
+            } else {
+                shapList.innerHTML = '<p style="color: #64748b;">No SHAP data available</p>';
+            }
+
+            // Domain Intelligence
+            const domainGrid = document.getElementById('domainGrid');
+            domainGrid.innerHTML = '';
+            const domain = data.domain_intelligence || {};
+            const domainItems = [
+                ['Domain', domain.domain || '—'],
+                ['Age', domain.domain_age_days ? `${domain.domain_age_days} days` : '—'],
+                ['DNS Resolves', domain.dns_resolves ? 'Yes' : 'No'],
+                ['MX Record', domain.has_mx_record ? 'Yes' : 'No'],
+            ];
+            domainItems.forEach(([label, value]) => {
+                const item = document.createElement('div');
+                item.className = 'domain-item';
+                item.innerHTML = `
+                    <div class="domain-label">${label}</div>
+                    <div class="domain-value">${value}</div>
+                `;
+                domainGrid.appendChild(item);
+            });
+
+            // All 20 Features
+            const allFeaturesContent = document.getElementById('allFeaturesContent');
+            const rawFeatures = data.raw_features || {};
+            if (Object.keys(rawFeatures).length > 0) {
+                allFeaturesContent.innerHTML = '';
+                Object.entries(rawFeatures).forEach(([key, value]) => {
+                    const item = document.createElement('div');
+                    item.className = 'domain-item';
+                    item.innerHTML = `
+                        <div class="domain-label">${key}</div>
+                        <div class="domain-value">${value}</div>
+                    `;
+                    allFeaturesContent.appendChild(item);
+                });
+            } else {
+                allFeaturesContent.innerHTML = '<p style="color: #64748b;">No features available</p>';
+            }
+
+            // VirusTotal
+            const vtContent = document.getElementById('virusTotalContent');
+            const vt = data.virus_total || {};
+            if (vt.checked) {
+                vtContent.innerHTML = `
+                    <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+                        <div style="flex: 1; min-width: 100px; padding: 1rem; background: #f8fafc; border-radius: 0.5rem; text-align: center;">
+                            <div style="font-size: 1.5rem; font-weight: 700; color: #ef4444;">${vt.malicious_votes || 0}</div>
+                            <div style="font-size: 0.75rem; color: #64748b;">Malicious</div>
+                        </div>
+                        <div style="flex: 1; min-width: 100px; padding: 1rem; background: #f8fafc; border-radius: 0.5rem; text-align: center;">
+                            <div style="font-size: 1.5rem; font-weight: 700; color: #f59e0b;">${vt.suspicious_votes || 0}</div>
+                            <div style="font-size: 0.75rem; color: #64748b;">Suspicious</div>
+                        </div>
+                        <div style="flex: 1; min-width: 100px; padding: 1rem; background: #f8fafc; border-radius: 0.5rem; text-align: center;">
+                            <div style="font-size: 1.5rem; font-weight: 700; color: #10b981;">${vt.harmless_votes || 0}</div>
+                            <div style="font-size: 0.75rem; color: #64748b;">Harmless</div>
+                        </div>
+                    </div>
+                `;
+            } else {
+                vtContent.innerHTML = '<p style="color: #64748b;">VirusTotal check not performed</p>';
+            }
+        }
+
+        // Initialize
+        loadUserInfo();
+        loadTheme();
+
+        // Enter key to scan
+        document.getElementById('urlInput').addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') scanUrl();
+        });
+
+        // Theme Toggle
+        function toggleTheme() {
+            const html = document.documentElement;
+            const currentTheme = html.getAttribute('data-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            html.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+            updateThemeToggle(newTheme);
+        }
+
+        function loadTheme() {
+            const savedTheme = localStorage.getItem('theme') || 'dark'; // Default to dark theme
+            document.documentElement.setAttribute('data-theme', savedTheme);
+            updateThemeToggle(savedTheme);
+        }
+
+        function updateThemeToggle(theme) {
+            const toggle = document.getElementById('themeToggle');
+            toggle.textContent = theme === 'dark' ? '☀️' : '🌙';
+        }
+    </script>
+</body>
+</html>

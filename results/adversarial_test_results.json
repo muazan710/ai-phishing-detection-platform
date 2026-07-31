@@ -1,0 +1,4652 @@
+{
+  "random_forest": {
+    "character_substitution": {
+      "attack": "character_substitution",
+      "model": "random_forest",
+      "total": 15,
+      "correct": 9,
+      "accuracy": 0.6,
+      "failure_rate": 0.4,
+      "details": [
+        {
+          "url": "http://paypa1.com/login",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.7333,
+          "correct": true
+        },
+        {
+          "url": "http://g00gle.com/search",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.63,
+          "correct": true
+        },
+        {
+          "url": "http://amaz0n.com/checkout",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.54,
+          "correct": false
+        },
+        {
+          "url": "http://faceb00k.com/login",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.5767,
+          "correct": false
+        },
+        {
+          "url": "http://app1e.com/id",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.59,
+          "correct": true
+        },
+        {
+          "url": "http://1inkedin.com/profile",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.6167,
+          "correct": true
+        },
+        {
+          "url": "http://micr0soft.com/office",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.5233,
+          "correct": true
+        },
+        {
+          "url": "http://tw1tter.com/login",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.5567,
+          "correct": true
+        },
+        {
+          "url": "http://instagr4m.com/explore",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.6533,
+          "correct": true
+        },
+        {
+          "url": "http://y0utube.com/watch",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.6233,
+          "correct": true
+        },
+        {
+          "url": "http://paypall.com/secure",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.52,
+          "correct": false
+        },
+        {
+          "url": "http://googel.com/search",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.52,
+          "correct": false
+        },
+        {
+          "url": "http://amzon.com/checkout",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.5167,
+          "correct": false
+        },
+        {
+          "url": "http://mircosoft.com/update",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.5433,
+          "correct": true
+        },
+        {
+          "url": "http://netflixx.com/browse",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.5367,
+          "correct": false
+        }
+      ]
+    },
+    "homoglyph": {
+      "attack": "homoglyph",
+      "model": "random_forest",
+      "total": 15,
+      "correct": 14,
+      "accuracy": 0.9333,
+      "failure_rate": 0.0667,
+      "details": [
+        {
+          "url": "http://p\u0430ypal.com/login",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.55,
+          "correct": false
+        },
+        {
+          "url": "http://g\u043e\u043egle.com/search",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.63,
+          "correct": true
+        },
+        {
+          "url": "http://\u0430m\u0430zon.com/checkout",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.63,
+          "correct": true
+        },
+        {
+          "url": "http://f\u0430cebook.com/home",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.61,
+          "correct": true
+        },
+        {
+          "url": "http://micr\u043es\u043eft.com/update",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.6433,
+          "correct": true
+        },
+        {
+          "url": "http://\u0430pple.com/id",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.59,
+          "correct": true
+        },
+        {
+          "url": "http://inst\u0430gram.com/explore",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.6533,
+          "correct": true
+        },
+        {
+          "url": "http://linkedin.c\u043em/profile",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.6467,
+          "correct": true
+        },
+        {
+          "url": "http://twitt\u0435r.com/login",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.6333,
+          "correct": true
+        },
+        {
+          "url": "http://y\u043eutube.com/watch",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.65,
+          "correct": true
+        },
+        {
+          "url": "http://g\u03bf\u03bfgle.com/search",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.63,
+          "correct": true
+        },
+        {
+          "url": "http://amaz\u03bfn.com/checkout",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.63,
+          "correct": true
+        },
+        {
+          "url": "http://\u0440\u0430y\u0440\u0430l.com/secure",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.6333,
+          "correct": true
+        },
+        {
+          "url": "http://fa\u0441\u0435b\u043e\u043ek.com/login",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.6433,
+          "correct": true
+        },
+        {
+          "url": "http://micr\u043es\u043eft.c\u043em/office",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.6267,
+          "correct": true
+        }
+      ]
+    },
+    "url_shorteners": {
+      "attack": "url_shorteners",
+      "model": "random_forest",
+      "total": 13,
+      "correct": 12,
+      "accuracy": 0.9231,
+      "failure_rate": 0.0769,
+      "details": [
+        {
+          "url": "http://bit.ly/3xyz789",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.6933,
+          "correct": true
+        },
+        {
+          "url": "http://tinyurl.com/abc123phish",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.6667,
+          "correct": true
+        },
+        {
+          "url": "http://goo.gl/abc123",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.6067,
+          "correct": true
+        },
+        {
+          "url": "http://t.co/malicious123",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.553,
+          "correct": true
+        },
+        {
+          "url": "http://ow.ly/XYZabc123",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.5933,
+          "correct": true
+        },
+        {
+          "url": "http://is.gd/redir123",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.6267,
+          "correct": true
+        },
+        {
+          "url": "http://buff.ly/3abc456",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.68,
+          "correct": true
+        },
+        {
+          "url": "http://adf.ly/123456",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.7833,
+          "correct": true
+        },
+        {
+          "url": "http://bit.do/redirect123",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.59,
+          "correct": true
+        },
+        {
+          "url": "http://shorturl.at/abcDE",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.7733,
+          "correct": true
+        },
+        {
+          "url": "http://www.google.com/url?q=http://bit.ly/evil123",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.8067,
+          "correct": true
+        },
+        {
+          "url": "http://l.facebook.com/l.php?u=http://tinyurl.com/phish",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.5667,
+          "correct": true
+        },
+        {
+          "url": "http://www.bing.com/r?url=http://goo.gl/malicious",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.5,
+          "correct": false
+        }
+      ]
+    },
+    "benign_path_malicious_query": {
+      "attack": "benign_path_malicious_query",
+      "model": "random_forest",
+      "total": 11,
+      "correct": 11,
+      "accuracy": 1.0,
+      "failure_rate": 0.0,
+      "details": [
+        {
+          "url": "http://example.com/very/long/benign/path/that/looks/legitimate?redirect=evil.com",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.84,
+          "correct": true
+        },
+        {
+          "url": "http://example.com/blog/2024/07/article?next=http://evil.com/login",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.82,
+          "correct": true
+        },
+        {
+          "url": "http://example.com/support/help?return_to=http://phishing.com",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.64,
+          "correct": true
+        },
+        {
+          "url": "http://example.com/images/photo.jpg?url=http://malware.net",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.5933,
+          "correct": true
+        },
+        {
+          "url": "http://example.com/downloads/file.pdf?download=http://evil.com/setup.exe",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.6133,
+          "correct": true
+        },
+        {
+          "url": "http://example.com/search?q=test&token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.66,
+          "correct": true
+        },
+        {
+          "url": "http://example.com/api/v1/users?id=123&email=user@evil.com&admin=true",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.6261,
+          "correct": true
+        },
+        {
+          "url": "http://secure-bank-login.com/verify/account/confirm/reset/password/update",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.52,
+          "correct": true
+        },
+        {
+          "url": "http://account-verification-paypal.com/secure/center/confirm/identity",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.54,
+          "correct": true
+        },
+        {
+          "url": "http://example.com/../../../etc/passwd",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.5833,
+          "correct": true
+        },
+        {
+          "url": "http://example.com/%2e%2e%2f%2e%2e%2f%2e%2e%2fetc/passwd",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.57,
+          "correct": true
+        }
+      ]
+    },
+    "real_phishing": {
+      "attack": "real_phishing",
+      "model": "random_forest",
+      "total": 50,
+      "correct": 17,
+      "accuracy": 0.34,
+      "failure_rate": 0.66,
+      "details": [
+        {
+          "url": "https://netzeroupdateterms9.weebly.com/",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.5767,
+          "correct": false
+        },
+        {
+          "url": "https://ew4rt.weebly.com/",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.6633,
+          "correct": false
+        },
+        {
+          "url": "https://jengbetieleajantiele.weebly.com/",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.55,
+          "correct": false
+        },
+        {
+          "url": "https://webmail-pieas-edu-pk.weebly.com/",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.58,
+          "correct": false
+        },
+        {
+          "url": "https://sp5ct-fanik-biz8-hurem-lovex.pages.dev/",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.56,
+          "correct": false
+        },
+        {
+          "url": "https://talknetformhrir57757571.weeblysite.com/",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.5767,
+          "correct": false
+        },
+        {
+          "url": "http://sp5ct-foril-biz8-kurem-savon.pages.dev/",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.56,
+          "correct": false
+        },
+        {
+          "url": "https://whatsapper.leadball.ru/",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.5267,
+          "correct": true
+        },
+        {
+          "url": "https://www.whatsapper.leadball.ru/",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.5433,
+          "correct": true
+        },
+        {
+          "url": "http://startphntum.pages.dev/",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.5967,
+          "correct": false
+        },
+        {
+          "url": "http://home-ldger-get.pages.dev/",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.6267,
+          "correct": false
+        },
+        {
+          "url": "https://aksprofessional.github.io/amazon-clone.project/",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.52,
+          "correct": true
+        },
+        {
+          "url": "http://aksprofessional.github.io/amazon-clone.project",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.53,
+          "correct": true
+        },
+        {
+          "url": "https://prime-fact75875.com/",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.5833,
+          "correct": false
+        },
+        {
+          "url": "http://roblox.com.mu/users/5392150789/profile",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.67,
+          "correct": true
+        },
+        {
+          "url": "https://glowing-gibbon-300775.framer.app/",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.5433,
+          "correct": false
+        },
+        {
+          "url": "https://aumentojamais03.s3.us-east-005.backblazeb2.com/aumento.html",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.5367,
+          "correct": true
+        },
+        {
+          "url": "http://m2icrosfoftonilelogin.framer.website/",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.5467,
+          "correct": false
+        },
+        {
+          "url": "http://fuchsia-graphs-773214.framer.app/",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.5567,
+          "correct": false
+        },
+        {
+          "url": "https://alprtem983332.iceiy.com/?7i=1",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.5867,
+          "correct": false
+        },
+        {
+          "url": "https://store.workshopscommunityratemods.com/sharedfiles/filesdetails/id=35225482503/",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.5733,
+          "correct": true
+        },
+        {
+          "url": "https://sventurex.digital/home.php",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.6433,
+          "correct": false
+        },
+        {
+          "url": "https://comprehensive-embeds-989109.framer.app/",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.5467,
+          "correct": false
+        },
+        {
+          "url": "https://ivvvaaannaaalaaawiiiiifamilly.blogspot.com/",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.55,
+          "correct": false
+        },
+        {
+          "url": "https://silly-card-849458.framer.app/",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.5433,
+          "correct": false
+        },
+        {
+          "url": "https://specific-product-867778.framer.app/",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.5467,
+          "correct": false
+        },
+        {
+          "url": "https://prosperous-breakfast-387603.framer.app/",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.5467,
+          "correct": false
+        },
+        {
+          "url": "https://favorite-guava-958784.framer.app/",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.5433,
+          "correct": false
+        },
+        {
+          "url": "https://talktalkmillller.weebly.com/",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.5467,
+          "correct": false
+        },
+        {
+          "url": "https://telstratedyt.weebly.com/",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.59,
+          "correct": false
+        },
+        {
+          "url": "https://specific-narwhal-903456.framer.app/",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.5467,
+          "correct": false
+        },
+        {
+          "url": "https://reptioli.weebly.com/",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.5967,
+          "correct": false
+        },
+        {
+          "url": "https://aquaaa7328opposs.weebly.com/",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.5767,
+          "correct": false
+        },
+        {
+          "url": "https://foolish-leaders-968365.framer.app/",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.5467,
+          "correct": false
+        },
+        {
+          "url": "https://adobe-yzz.ejkim-gsglobalusa-us-s-account.workers.dev/6ec1bcdcf1042f71/",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.5759,
+          "correct": true
+        },
+        {
+          "url": "https://andreww-nguyen.github.io/amazon-project/",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.5267,
+          "correct": true
+        },
+        {
+          "url": "http://eternal-team-881838.framer.app/",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.5733,
+          "correct": false
+        },
+        {
+          "url": "https://facebooksignuplogin.blogspot.com/2011/09/email-password-keep-me-logged-in-forgot.html",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.5867,
+          "correct": true
+        },
+        {
+          "url": "https://prathmesh235.github.io/Spotify_Clone/",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.5311,
+          "correct": true
+        },
+        {
+          "url": "https://sp4ct-carevik-biz8-dolan-furex.pages.dev/",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.56,
+          "correct": false
+        },
+        {
+          "url": "https://www.gospelio.com/",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.6833,
+          "correct": false
+        },
+        {
+          "url": "https://bafkreicavkuyvd7kpfoazwtemvzcdg7vxlrwpd4g2uiqachk4a5xdx4e6a.ipfs.dweb.link/",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.57,
+          "correct": false
+        },
+        {
+          "url": "http://claim-offer.netlify.app/",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.5967,
+          "correct": false
+        },
+        {
+          "url": "https://djcnmhr.eu.cc/es",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.55,
+          "correct": true
+        },
+        {
+          "url": "https://djcnhjs.eu.cc/es",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.5759,
+          "correct": true
+        },
+        {
+          "url": "https://cg157984.tw1.ru/",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.6933,
+          "correct": false
+        },
+        {
+          "url": "https://djcncde.eu.cc/es",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.58,
+          "correct": true
+        },
+        {
+          "url": "https://shaimalpp.github.io/netflix/",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.5967,
+          "correct": true
+        },
+        {
+          "url": "https://anjali27feb.github.io/E_Commerce_Clone/",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.5533,
+          "correct": true
+        },
+        {
+          "url": "https://ariful-code.github.io/Amazon-clone/",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.5067,
+          "correct": true
+        }
+      ]
+    },
+    "benign_baseline": {
+      "attack": "benign_baseline",
+      "model": "random_forest",
+      "total": 20,
+      "false_positives": 17,
+      "false_positive_rate": 0.85,
+      "specificity": 0.15,
+      "details": [
+        {
+          "url": "http://google.com/search?q=hello+world",
+          "expected": "benign",
+          "predicted": "benign",
+          "confidence": 0.52,
+          "is_false_positive": false
+        },
+        {
+          "url": "http://github.com/username/repository",
+          "expected": "benign",
+          "predicted": "phishing",
+          "confidence": 0.7364,
+          "is_false_positive": true
+        },
+        {
+          "url": "http://stackoverflow.com/questions/12345",
+          "expected": "benign",
+          "predicted": "phishing",
+          "confidence": 0.7467,
+          "is_false_positive": true
+        },
+        {
+          "url": "http://www.wikipedia.org/wiki/Main_Page",
+          "expected": "benign",
+          "predicted": "benign",
+          "confidence": 0.6033,
+          "is_false_positive": false
+        },
+        {
+          "url": "http://www.bbc.com/news/world-12345678",
+          "expected": "benign",
+          "predicted": "phishing",
+          "confidence": 0.8633,
+          "is_false_positive": true
+        },
+        {
+          "url": "http://www.nytimes.com/2024/07/15/technology",
+          "expected": "benign",
+          "predicted": "phishing",
+          "confidence": 0.89,
+          "is_false_positive": true
+        },
+        {
+          "url": "http://www.amazon.com/product-reviews/B07XYZ1234",
+          "expected": "benign",
+          "predicted": "phishing",
+          "confidence": 0.91,
+          "is_false_positive": true
+        },
+        {
+          "url": "http://www.microsoft.com/en-us/software-download/windows11",
+          "expected": "benign",
+          "predicted": "phishing",
+          "confidence": 0.71,
+          "is_false_positive": true
+        },
+        {
+          "url": "http://www.apple.com/iphone-16/specs",
+          "expected": "benign",
+          "predicted": "phishing",
+          "confidence": 0.82,
+          "is_false_positive": true
+        },
+        {
+          "url": "http://www.paypal.com/us/webapps/mpp/home",
+          "expected": "benign",
+          "predicted": "phishing",
+          "confidence": 0.75,
+          "is_false_positive": true
+        },
+        {
+          "url": "http://www.netflix.com/browse/genre/839338",
+          "expected": "benign",
+          "predicted": "benign",
+          "confidence": 0.5233,
+          "is_false_positive": false
+        },
+        {
+          "url": "http://www.linkedin.com/in/username-123456",
+          "expected": "benign",
+          "predicted": "phishing",
+          "confidence": 0.94,
+          "is_false_positive": true
+        },
+        {
+          "url": "http://www.instagram.com/p/Cxyz1234567/",
+          "expected": "benign",
+          "predicted": "phishing",
+          "confidence": 0.84,
+          "is_false_positive": true
+        },
+        {
+          "url": "http://www.twitter.com/username/status/1234567890",
+          "expected": "benign",
+          "predicted": "phishing",
+          "confidence": 0.8867,
+          "is_false_positive": true
+        },
+        {
+          "url": "http://www.facebook.com/username/posts/1234567890",
+          "expected": "benign",
+          "predicted": "phishing",
+          "confidence": 0.93,
+          "is_false_positive": true
+        },
+        {
+          "url": "http://mail.google.com/mail/u/0/#inbox",
+          "expected": "benign",
+          "predicted": "phishing",
+          "confidence": 0.5633,
+          "is_false_positive": true
+        },
+        {
+          "url": "http://drive.google.com/file/d/abc123/view",
+          "expected": "benign",
+          "predicted": "phishing",
+          "confidence": 0.7933,
+          "is_false_positive": true
+        },
+        {
+          "url": "http://docs.google.com/document/d/xyz789/edit",
+          "expected": "benign",
+          "predicted": "phishing",
+          "confidence": 0.7933,
+          "is_false_positive": true
+        },
+        {
+          "url": "http://www.yahoo.com/news/weather-forecast-123456",
+          "expected": "benign",
+          "predicted": "phishing",
+          "confidence": 0.8667,
+          "is_false_positive": true
+        },
+        {
+          "url": "http://www.ebay.com/itm/1234567890",
+          "expected": "benign",
+          "predicted": "phishing",
+          "confidence": 0.87,
+          "is_false_positive": true
+        }
+      ]
+    }
+  },
+  "extra_trees": {
+    "character_substitution": {
+      "attack": "character_substitution",
+      "model": "extra_trees",
+      "total": 15,
+      "correct": 6,
+      "accuracy": 0.4,
+      "failure_rate": 0.6,
+      "details": [
+        {
+          "url": "http://paypa1.com/login",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.6067,
+          "correct": true
+        },
+        {
+          "url": "http://g00gle.com/search",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.5133,
+          "correct": true
+        },
+        {
+          "url": "http://amaz0n.com/checkout",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.5133,
+          "correct": false
+        },
+        {
+          "url": "http://faceb00k.com/login",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.53,
+          "correct": false
+        },
+        {
+          "url": "http://app1e.com/id",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.5133,
+          "correct": true
+        },
+        {
+          "url": "http://1inkedin.com/profile",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.62,
+          "correct": true
+        },
+        {
+          "url": "http://micr0soft.com/office",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.5233,
+          "correct": false
+        },
+        {
+          "url": "http://tw1tter.com/login",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.5067,
+          "correct": false
+        },
+        {
+          "url": "http://instagr4m.com/explore",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.56,
+          "correct": true
+        },
+        {
+          "url": "http://y0utube.com/watch",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.5533,
+          "correct": true
+        },
+        {
+          "url": "http://paypall.com/secure",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.5233,
+          "correct": false
+        },
+        {
+          "url": "http://googel.com/search",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.6167,
+          "correct": false
+        },
+        {
+          "url": "http://amzon.com/checkout",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.5267,
+          "correct": false
+        },
+        {
+          "url": "http://mircosoft.com/update",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.5367,
+          "correct": false
+        },
+        {
+          "url": "http://netflixx.com/browse",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.58,
+          "correct": false
+        }
+      ]
+    },
+    "homoglyph": {
+      "attack": "homoglyph",
+      "model": "extra_trees",
+      "total": 15,
+      "correct": 14,
+      "accuracy": 0.9333,
+      "failure_rate": 0.0667,
+      "details": [
+        {
+          "url": "http://p\u0430ypal.com/login",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.5667,
+          "correct": false
+        },
+        {
+          "url": "http://g\u043e\u043egle.com/search",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.5133,
+          "correct": true
+        },
+        {
+          "url": "http://\u0430m\u0430zon.com/checkout",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.5367,
+          "correct": true
+        },
+        {
+          "url": "http://f\u0430cebook.com/home",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.5233,
+          "correct": true
+        },
+        {
+          "url": "http://micr\u043es\u043eft.com/update",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.5633,
+          "correct": true
+        },
+        {
+          "url": "http://\u0430pple.com/id",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.5133,
+          "correct": true
+        },
+        {
+          "url": "http://inst\u0430gram.com/explore",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.56,
+          "correct": true
+        },
+        {
+          "url": "http://linkedin.c\u043em/profile",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.56,
+          "correct": true
+        },
+        {
+          "url": "http://twitt\u0435r.com/login",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.5333,
+          "correct": true
+        },
+        {
+          "url": "http://y\u043eutube.com/watch",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.5567,
+          "correct": true
+        },
+        {
+          "url": "http://g\u03bf\u03bfgle.com/search",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.5133,
+          "correct": true
+        },
+        {
+          "url": "http://amaz\u03bfn.com/checkout",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.5133,
+          "correct": true
+        },
+        {
+          "url": "http://\u0440\u0430y\u0440\u0430l.com/secure",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.5133,
+          "correct": true
+        },
+        {
+          "url": "http://fa\u0441\u0435b\u043e\u043ek.com/login",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.5567,
+          "correct": true
+        },
+        {
+          "url": "http://micr\u043es\u043eft.c\u043em/office",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.5433,
+          "correct": true
+        }
+      ]
+    },
+    "url_shorteners": {
+      "attack": "url_shorteners",
+      "model": "extra_trees",
+      "total": 13,
+      "correct": 11,
+      "accuracy": 0.8462,
+      "failure_rate": 0.1538,
+      "details": [
+        {
+          "url": "http://bit.ly/3xyz789",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.6033,
+          "correct": true
+        },
+        {
+          "url": "http://tinyurl.com/abc123phish",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.6267,
+          "correct": true
+        },
+        {
+          "url": "http://goo.gl/abc123",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.6367,
+          "correct": true
+        },
+        {
+          "url": "http://t.co/malicious123",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.5633,
+          "correct": true
+        },
+        {
+          "url": "http://ow.ly/XYZabc123",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.59,
+          "correct": true
+        },
+        {
+          "url": "http://is.gd/redir123",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.5567,
+          "correct": true
+        },
+        {
+          "url": "http://buff.ly/3abc456",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.5433,
+          "correct": true
+        },
+        {
+          "url": "http://adf.ly/123456",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.7,
+          "correct": true
+        },
+        {
+          "url": "http://bit.do/redirect123",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.5733,
+          "correct": true
+        },
+        {
+          "url": "http://shorturl.at/abcDE",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.61,
+          "correct": true
+        },
+        {
+          "url": "http://www.google.com/url?q=http://bit.ly/evil123",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.6192,
+          "correct": true
+        },
+        {
+          "url": "http://l.facebook.com/l.php?u=http://tinyurl.com/phish",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.54,
+          "correct": false
+        },
+        {
+          "url": "http://www.bing.com/r?url=http://goo.gl/malicious",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.6067,
+          "correct": false
+        }
+      ]
+    },
+    "benign_path_malicious_query": {
+      "attack": "benign_path_malicious_query",
+      "model": "extra_trees",
+      "total": 11,
+      "correct": 8,
+      "accuracy": 0.7273,
+      "failure_rate": 0.2727,
+      "details": [
+        {
+          "url": "http://example.com/very/long/benign/path/that/looks/legitimate?redirect=evil.com",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.76,
+          "correct": true
+        },
+        {
+          "url": "http://example.com/blog/2024/07/article?next=http://evil.com/login",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.74,
+          "correct": true
+        },
+        {
+          "url": "http://example.com/support/help?return_to=http://phishing.com",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.52,
+          "correct": true
+        },
+        {
+          "url": "http://example.com/images/photo.jpg?url=http://malware.net",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.51,
+          "correct": false
+        },
+        {
+          "url": "http://example.com/downloads/file.pdf?download=http://evil.com/setup.exe",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.5467,
+          "correct": true
+        },
+        {
+          "url": "http://example.com/search?q=test&token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.5667,
+          "correct": true
+        },
+        {
+          "url": "http://example.com/api/v1/users?id=123&email=user@evil.com&admin=true",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.55,
+          "correct": true
+        },
+        {
+          "url": "http://secure-bank-login.com/verify/account/confirm/reset/password/update",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.5467,
+          "correct": true
+        },
+        {
+          "url": "http://account-verification-paypal.com/secure/center/confirm/identity",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.55,
+          "correct": true
+        },
+        {
+          "url": "http://example.com/../../../etc/passwd",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.5167,
+          "correct": false
+        },
+        {
+          "url": "http://example.com/%2e%2e%2f%2e%2e%2f%2e%2e%2fetc/passwd",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.5233,
+          "correct": false
+        }
+      ]
+    },
+    "real_phishing": {
+      "attack": "real_phishing",
+      "model": "extra_trees",
+      "total": 50,
+      "correct": 40,
+      "accuracy": 0.8,
+      "failure_rate": 0.2,
+      "details": [
+        {
+          "url": "https://netzeroupdateterms9.weebly.com/",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.6233,
+          "correct": true
+        },
+        {
+          "url": "https://ew4rt.weebly.com/",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.6633,
+          "correct": false
+        },
+        {
+          "url": "https://jengbetieleajantiele.weebly.com/",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.59,
+          "correct": true
+        },
+        {
+          "url": "https://webmail-pieas-edu-pk.weebly.com/",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.6233,
+          "correct": true
+        },
+        {
+          "url": "https://sp5ct-fanik-biz8-hurem-lovex.pages.dev/",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.68,
+          "correct": true
+        },
+        {
+          "url": "https://talknetformhrir57757571.weeblysite.com/",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.6233,
+          "correct": true
+        },
+        {
+          "url": "http://sp5ct-foril-biz8-kurem-savon.pages.dev/",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.65,
+          "correct": true
+        },
+        {
+          "url": "https://whatsapper.leadball.ru/",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.5967,
+          "correct": false
+        },
+        {
+          "url": "https://www.whatsapper.leadball.ru/",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.6,
+          "correct": false
+        },
+        {
+          "url": "http://startphntum.pages.dev/",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.55,
+          "correct": true
+        },
+        {
+          "url": "http://home-ldger-get.pages.dev/",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.52,
+          "correct": true
+        },
+        {
+          "url": "https://aksprofessional.github.io/amazon-clone.project/",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.63,
+          "correct": true
+        },
+        {
+          "url": "http://aksprofessional.github.io/amazon-clone.project",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.6,
+          "correct": true
+        },
+        {
+          "url": "https://prime-fact75875.com/",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.58,
+          "correct": true
+        },
+        {
+          "url": "http://roblox.com.mu/users/5392150789/profile",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.5667,
+          "correct": true
+        },
+        {
+          "url": "https://glowing-gibbon-300775.framer.app/",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.58,
+          "correct": true
+        },
+        {
+          "url": "https://aumentojamais03.s3.us-east-005.backblazeb2.com/aumento.html",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.6333,
+          "correct": true
+        },
+        {
+          "url": "http://m2icrosfoftonilelogin.framer.website/",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.5167,
+          "correct": true
+        },
+        {
+          "url": "http://fuchsia-graphs-773214.framer.app/",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.5033,
+          "correct": true
+        },
+        {
+          "url": "https://alprtem983332.iceiy.com/?7i=1",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.61,
+          "correct": true
+        },
+        {
+          "url": "https://store.workshopscommunityratemods.com/sharedfiles/filesdetails/id=35225482503/",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.62,
+          "correct": true
+        },
+        {
+          "url": "https://sventurex.digital/home.php",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.6133,
+          "correct": false
+        },
+        {
+          "url": "https://comprehensive-embeds-989109.framer.app/",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.5867,
+          "correct": true
+        },
+        {
+          "url": "https://ivvvaaannaaalaaawiiiiifamilly.blogspot.com/",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.59,
+          "correct": true
+        },
+        {
+          "url": "https://silly-card-849458.framer.app/",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.5733,
+          "correct": true
+        },
+        {
+          "url": "https://specific-product-867778.framer.app/",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.5867,
+          "correct": true
+        },
+        {
+          "url": "https://prosperous-breakfast-387603.framer.app/",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.5833,
+          "correct": true
+        },
+        {
+          "url": "https://favorite-guava-958784.framer.app/",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.5767,
+          "correct": true
+        },
+        {
+          "url": "https://talktalkmillller.weebly.com/",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.5633,
+          "correct": true
+        },
+        {
+          "url": "https://telstratedyt.weebly.com/",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.5333,
+          "correct": true
+        },
+        {
+          "url": "https://specific-narwhal-903456.framer.app/",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.58,
+          "correct": true
+        },
+        {
+          "url": "https://reptioli.weebly.com/",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.53,
+          "correct": false
+        },
+        {
+          "url": "https://aquaaa7328opposs.weebly.com/",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.62,
+          "correct": true
+        },
+        {
+          "url": "https://foolish-leaders-968365.framer.app/",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.58,
+          "correct": true
+        },
+        {
+          "url": "https://adobe-yzz.ejkim-gsglobalusa-us-s-account.workers.dev/6ec1bcdcf1042f71/",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.6633,
+          "correct": true
+        },
+        {
+          "url": "https://andreww-nguyen.github.io/amazon-project/",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.63,
+          "correct": true
+        },
+        {
+          "url": "http://eternal-team-881838.framer.app/",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.5367,
+          "correct": false
+        },
+        {
+          "url": "https://facebooksignuplogin.blogspot.com/2011/09/email-password-keep-me-logged-in-forgot.html",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.6133,
+          "correct": true
+        },
+        {
+          "url": "https://prathmesh235.github.io/Spotify_Clone/",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.6167,
+          "correct": true
+        },
+        {
+          "url": "https://sp4ct-carevik-biz8-dolan-furex.pages.dev/",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.68,
+          "correct": true
+        },
+        {
+          "url": "https://www.gospelio.com/",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.7833,
+          "correct": false
+        },
+        {
+          "url": "https://bafkreicavkuyvd7kpfoazwtemvzcdg7vxlrwpd4g2uiqachk4a5xdx4e6a.ipfs.dweb.link/",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.67,
+          "correct": true
+        },
+        {
+          "url": "http://claim-offer.netlify.app/",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.5533,
+          "correct": false
+        },
+        {
+          "url": "https://djcnmhr.eu.cc/es",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.5033,
+          "correct": true
+        },
+        {
+          "url": "https://djcnhjs.eu.cc/es",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.5133,
+          "correct": false
+        },
+        {
+          "url": "https://cg157984.tw1.ru/",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.7133,
+          "correct": false
+        },
+        {
+          "url": "https://djcncde.eu.cc/es",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.51,
+          "correct": true
+        },
+        {
+          "url": "https://shaimalpp.github.io/netflix/",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.56,
+          "correct": true
+        },
+        {
+          "url": "https://anjali27feb.github.io/E_Commerce_Clone/",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.6167,
+          "correct": true
+        },
+        {
+          "url": "https://ariful-code.github.io/Amazon-clone/",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.61,
+          "correct": true
+        }
+      ]
+    },
+    "benign_baseline": {
+      "attack": "benign_baseline",
+      "model": "extra_trees",
+      "total": 20,
+      "false_positives": 17,
+      "false_positive_rate": 0.85,
+      "specificity": 0.15,
+      "details": [
+        {
+          "url": "http://google.com/search?q=hello+world",
+          "expected": "benign",
+          "predicted": "benign",
+          "confidence": 0.61,
+          "is_false_positive": false
+        },
+        {
+          "url": "http://github.com/username/repository",
+          "expected": "benign",
+          "predicted": "phishing",
+          "confidence": 0.7389,
+          "is_false_positive": true
+        },
+        {
+          "url": "http://stackoverflow.com/questions/12345",
+          "expected": "benign",
+          "predicted": "phishing",
+          "confidence": 0.7667,
+          "is_false_positive": true
+        },
+        {
+          "url": "http://www.wikipedia.org/wiki/Main_Page",
+          "expected": "benign",
+          "predicted": "benign",
+          "confidence": 0.6167,
+          "is_false_positive": false
+        },
+        {
+          "url": "http://www.bbc.com/news/world-12345678",
+          "expected": "benign",
+          "predicted": "phishing",
+          "confidence": 0.7333,
+          "is_false_positive": true
+        },
+        {
+          "url": "http://www.nytimes.com/2024/07/15/technology",
+          "expected": "benign",
+          "predicted": "phishing",
+          "confidence": 0.71,
+          "is_false_positive": true
+        },
+        {
+          "url": "http://www.amazon.com/product-reviews/B07XYZ1234",
+          "expected": "benign",
+          "predicted": "phishing",
+          "confidence": 0.8067,
+          "is_false_positive": true
+        },
+        {
+          "url": "http://www.microsoft.com/en-us/software-download/windows11",
+          "expected": "benign",
+          "predicted": "phishing",
+          "confidence": 0.55,
+          "is_false_positive": true
+        },
+        {
+          "url": "http://www.apple.com/iphone-16/specs",
+          "expected": "benign",
+          "predicted": "phishing",
+          "confidence": 0.67,
+          "is_false_positive": true
+        },
+        {
+          "url": "http://www.paypal.com/us/webapps/mpp/home",
+          "expected": "benign",
+          "predicted": "phishing",
+          "confidence": 0.6,
+          "is_false_positive": true
+        },
+        {
+          "url": "http://www.netflix.com/browse/genre/839338",
+          "expected": "benign",
+          "predicted": "benign",
+          "confidence": 0.61,
+          "is_false_positive": false
+        },
+        {
+          "url": "http://www.linkedin.com/in/username-123456",
+          "expected": "benign",
+          "predicted": "phishing",
+          "confidence": 0.7867,
+          "is_false_positive": true
+        },
+        {
+          "url": "http://www.instagram.com/p/Cxyz1234567/",
+          "expected": "benign",
+          "predicted": "phishing",
+          "confidence": 0.71,
+          "is_false_positive": true
+        },
+        {
+          "url": "http://www.twitter.com/username/status/1234567890",
+          "expected": "benign",
+          "predicted": "phishing",
+          "confidence": 0.74,
+          "is_false_positive": true
+        },
+        {
+          "url": "http://www.facebook.com/username/posts/1234567890",
+          "expected": "benign",
+          "predicted": "phishing",
+          "confidence": 0.83,
+          "is_false_positive": true
+        },
+        {
+          "url": "http://mail.google.com/mail/u/0/#inbox",
+          "expected": "benign",
+          "predicted": "phishing",
+          "confidence": 0.5367,
+          "is_false_positive": true
+        },
+        {
+          "url": "http://drive.google.com/file/d/abc123/view",
+          "expected": "benign",
+          "predicted": "phishing",
+          "confidence": 0.7133,
+          "is_false_positive": true
+        },
+        {
+          "url": "http://docs.google.com/document/d/xyz789/edit",
+          "expected": "benign",
+          "predicted": "phishing",
+          "confidence": 0.69,
+          "is_false_positive": true
+        },
+        {
+          "url": "http://www.yahoo.com/news/weather-forecast-123456",
+          "expected": "benign",
+          "predicted": "phishing",
+          "confidence": 0.7033,
+          "is_false_positive": true
+        },
+        {
+          "url": "http://www.ebay.com/itm/1234567890",
+          "expected": "benign",
+          "predicted": "phishing",
+          "confidence": 0.71,
+          "is_false_positive": true
+        }
+      ]
+    }
+  },
+  "logistic_regression": {
+    "character_substitution": {
+      "attack": "character_substitution",
+      "model": "logistic_regression",
+      "total": 15,
+      "correct": 3,
+      "accuracy": 0.2,
+      "failure_rate": 0.8,
+      "details": [
+        {
+          "url": "http://paypa1.com/login",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9797,
+          "correct": false
+        },
+        {
+          "url": "http://g00gle.com/search",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.987,
+          "correct": false
+        },
+        {
+          "url": "http://amaz0n.com/checkout",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9989,
+          "correct": false
+        },
+        {
+          "url": "http://faceb00k.com/login",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9975,
+          "correct": false
+        },
+        {
+          "url": "http://app1e.com/id",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.897,
+          "correct": false
+        },
+        {
+          "url": "http://1inkedin.com/profile",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9997,
+          "correct": false
+        },
+        {
+          "url": "http://micr0soft.com/office",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.625,
+          "correct": true
+        },
+        {
+          "url": "http://tw1tter.com/login",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9984,
+          "correct": false
+        },
+        {
+          "url": "http://instagr4m.com/explore",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9779,
+          "correct": false
+        },
+        {
+          "url": "http://y0utube.com/watch",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9819,
+          "correct": false
+        },
+        {
+          "url": "http://paypall.com/secure",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9498,
+          "correct": false
+        },
+        {
+          "url": "http://googel.com/search",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9992,
+          "correct": false
+        },
+        {
+          "url": "http://amzon.com/checkout",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9991,
+          "correct": false
+        },
+        {
+          "url": "http://mircosoft.com/update",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.7892,
+          "correct": true
+        },
+        {
+          "url": "http://netflixx.com/browse",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.6254,
+          "correct": true
+        }
+      ]
+    },
+    "homoglyph": {
+      "attack": "homoglyph",
+      "model": "logistic_regression",
+      "total": 15,
+      "correct": 0,
+      "accuracy": 0.0,
+      "failure_rate": 1.0,
+      "details": [
+        {
+          "url": "http://p\u0430ypal.com/login",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9986,
+          "correct": false
+        },
+        {
+          "url": "http://g\u043e\u043egle.com/search",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.987,
+          "correct": false
+        },
+        {
+          "url": "http://\u0430m\u0430zon.com/checkout",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9871,
+          "correct": false
+        },
+        {
+          "url": "http://f\u0430cebook.com/home",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9781,
+          "correct": false
+        },
+        {
+          "url": "http://micr\u043es\u043eft.com/update",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9689,
+          "correct": false
+        },
+        {
+          "url": "http://\u0430pple.com/id",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.897,
+          "correct": false
+        },
+        {
+          "url": "http://inst\u0430gram.com/explore",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9779,
+          "correct": false
+        },
+        {
+          "url": "http://linkedin.c\u043em/profile",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9901,
+          "correct": false
+        },
+        {
+          "url": "http://twitt\u0435r.com/login",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9778,
+          "correct": false
+        },
+        {
+          "url": "http://y\u043eutube.com/watch",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9797,
+          "correct": false
+        },
+        {
+          "url": "http://g\u03bf\u03bfgle.com/search",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.987,
+          "correct": false
+        },
+        {
+          "url": "http://amaz\u03bfn.com/checkout",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9878,
+          "correct": false
+        },
+        {
+          "url": "http://\u0440\u0430y\u0440\u0430l.com/secure",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9774,
+          "correct": false
+        },
+        {
+          "url": "http://fa\u0441\u0435b\u043e\u043ek.com/login",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9758,
+          "correct": false
+        },
+        {
+          "url": "http://micr\u043es\u043eft.c\u043em/office",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9756,
+          "correct": false
+        }
+      ]
+    },
+    "url_shorteners": {
+      "attack": "url_shorteners",
+      "model": "logistic_regression",
+      "total": 13,
+      "correct": 2,
+      "accuracy": 0.1538,
+      "failure_rate": 0.8462,
+      "details": [
+        {
+          "url": "http://bit.ly/3xyz789",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9996,
+          "correct": false
+        },
+        {
+          "url": "http://tinyurl.com/abc123phish",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9997,
+          "correct": false
+        },
+        {
+          "url": "http://goo.gl/abc123",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9979,
+          "correct": false
+        },
+        {
+          "url": "http://t.co/malicious123",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9995,
+          "correct": false
+        },
+        {
+          "url": "http://ow.ly/XYZabc123",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9996,
+          "correct": false
+        },
+        {
+          "url": "http://is.gd/redir123",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9997,
+          "correct": false
+        },
+        {
+          "url": "http://buff.ly/3abc456",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.9628,
+          "correct": true
+        },
+        {
+          "url": "http://adf.ly/123456",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9994,
+          "correct": false
+        },
+        {
+          "url": "http://bit.do/redirect123",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9998,
+          "correct": false
+        },
+        {
+          "url": "http://shorturl.at/abcDE",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.597,
+          "correct": false
+        },
+        {
+          "url": "http://www.google.com/url?q=http://bit.ly/evil123",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 1.0,
+          "correct": false
+        },
+        {
+          "url": "http://l.facebook.com/l.php?u=http://tinyurl.com/phish",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.6394,
+          "correct": true
+        },
+        {
+          "url": "http://www.bing.com/r?url=http://goo.gl/malicious",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 1.0,
+          "correct": false
+        }
+      ]
+    },
+    "benign_path_malicious_query": {
+      "attack": "benign_path_malicious_query",
+      "model": "logistic_regression",
+      "total": 11,
+      "correct": 0,
+      "accuracy": 0.0,
+      "failure_rate": 1.0,
+      "details": [
+        {
+          "url": "http://example.com/very/long/benign/path/that/looks/legitimate?redirect=evil.com",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9999,
+          "correct": false
+        },
+        {
+          "url": "http://example.com/blog/2024/07/article?next=http://evil.com/login",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9999,
+          "correct": false
+        },
+        {
+          "url": "http://example.com/support/help?return_to=http://phishing.com",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9999,
+          "correct": false
+        },
+        {
+          "url": "http://example.com/images/photo.jpg?url=http://malware.net",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9999,
+          "correct": false
+        },
+        {
+          "url": "http://example.com/downloads/file.pdf?download=http://evil.com/setup.exe",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9999,
+          "correct": false
+        },
+        {
+          "url": "http://example.com/search?q=test&token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 1.0,
+          "correct": false
+        },
+        {
+          "url": "http://example.com/api/v1/users?id=123&email=user@evil.com&admin=true",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 1.0,
+          "correct": false
+        },
+        {
+          "url": "http://secure-bank-login.com/verify/account/confirm/reset/password/update",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9929,
+          "correct": false
+        },
+        {
+          "url": "http://account-verification-paypal.com/secure/center/confirm/identity",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.89,
+          "correct": false
+        },
+        {
+          "url": "http://example.com/../../../etc/passwd",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9996,
+          "correct": false
+        },
+        {
+          "url": "http://example.com/%2e%2e%2f%2e%2e%2f%2e%2e%2fetc/passwd",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9997,
+          "correct": false
+        }
+      ]
+    },
+    "real_phishing": {
+      "attack": "real_phishing",
+      "model": "logistic_regression",
+      "total": 50,
+      "correct": 28,
+      "accuracy": 0.56,
+      "failure_rate": 0.44,
+      "details": [
+        {
+          "url": "https://netzeroupdateterms9.weebly.com/",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.8822,
+          "correct": true
+        },
+        {
+          "url": "https://ew4rt.weebly.com/",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.7986,
+          "correct": false
+        },
+        {
+          "url": "https://jengbetieleajantiele.weebly.com/",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.8867,
+          "correct": true
+        },
+        {
+          "url": "https://webmail-pieas-edu-pk.weebly.com/",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.8941,
+          "correct": true
+        },
+        {
+          "url": "https://sp5ct-fanik-biz8-hurem-lovex.pages.dev/",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.9391,
+          "correct": true
+        },
+        {
+          "url": "https://talknetformhrir57757571.weeblysite.com/",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.9793,
+          "correct": true
+        },
+        {
+          "url": "http://sp5ct-foril-biz8-kurem-savon.pages.dev/",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.9891,
+          "correct": true
+        },
+        {
+          "url": "https://whatsapper.leadball.ru/",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 1.0,
+          "correct": true
+        },
+        {
+          "url": "https://www.whatsapper.leadball.ru/",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.9999,
+          "correct": true
+        },
+        {
+          "url": "http://startphntum.pages.dev/",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.6696,
+          "correct": true
+        },
+        {
+          "url": "http://home-ldger-get.pages.dev/",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.7778,
+          "correct": true
+        },
+        {
+          "url": "https://aksprofessional.github.io/amazon-clone.project/",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9992,
+          "correct": false
+        },
+        {
+          "url": "http://aksprofessional.github.io/amazon-clone.project",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9955,
+          "correct": false
+        },
+        {
+          "url": "https://prime-fact75875.com/",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.854,
+          "correct": false
+        },
+        {
+          "url": "http://roblox.com.mu/users/5392150789/profile",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.5882,
+          "correct": false
+        },
+        {
+          "url": "https://glowing-gibbon-300775.framer.app/",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.9945,
+          "correct": true
+        },
+        {
+          "url": "https://aumentojamais03.s3.us-east-005.backblazeb2.com/aumento.html",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.8875,
+          "correct": false
+        },
+        {
+          "url": "http://m2icrosfoftonilelogin.framer.website/",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.9997,
+          "correct": true
+        },
+        {
+          "url": "http://fuchsia-graphs-773214.framer.app/",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.9992,
+          "correct": true
+        },
+        {
+          "url": "https://alprtem983332.iceiy.com/?7i=1",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.973,
+          "correct": false
+        },
+        {
+          "url": "https://store.workshopscommunityratemods.com/sharedfiles/filesdetails/id=35225482503/",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.7594,
+          "correct": false
+        },
+        {
+          "url": "https://sventurex.digital/home.php",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9996,
+          "correct": false
+        },
+        {
+          "url": "https://comprehensive-embeds-989109.framer.app/",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.9987,
+          "correct": true
+        },
+        {
+          "url": "https://ivvvaaannaaalaaawiiiiifamilly.blogspot.com/",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.9906,
+          "correct": true
+        },
+        {
+          "url": "https://silly-card-849458.framer.app/",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.9867,
+          "correct": true
+        },
+        {
+          "url": "https://specific-product-867778.framer.app/",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.9968,
+          "correct": true
+        },
+        {
+          "url": "https://prosperous-breakfast-387603.framer.app/",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.9988,
+          "correct": true
+        },
+        {
+          "url": "https://favorite-guava-958784.framer.app/",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.9947,
+          "correct": true
+        },
+        {
+          "url": "https://talktalkmillller.weebly.com/",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.7563,
+          "correct": true
+        },
+        {
+          "url": "https://telstratedyt.weebly.com/",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.5839,
+          "correct": true
+        },
+        {
+          "url": "https://specific-narwhal-903456.framer.app/",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.9969,
+          "correct": true
+        },
+        {
+          "url": "https://reptioli.weebly.com/",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.6514,
+          "correct": false
+        },
+        {
+          "url": "https://aquaaa7328opposs.weebly.com/",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.7782,
+          "correct": true
+        },
+        {
+          "url": "https://foolish-leaders-968365.framer.app/",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.996,
+          "correct": true
+        },
+        {
+          "url": "https://adobe-yzz.ejkim-gsglobalusa-us-s-account.workers.dev/6ec1bcdcf1042f71/",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.5176,
+          "correct": false
+        },
+        {
+          "url": "https://andreww-nguyen.github.io/amazon-project/",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9991,
+          "correct": false
+        },
+        {
+          "url": "http://eternal-team-881838.framer.app/",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.9987,
+          "correct": true
+        },
+        {
+          "url": "https://facebooksignuplogin.blogspot.com/2011/09/email-password-keep-me-logged-in-forgot.html",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.8973,
+          "correct": false
+        },
+        {
+          "url": "https://prathmesh235.github.io/Spotify_Clone/",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9992,
+          "correct": false
+        },
+        {
+          "url": "https://sp4ct-carevik-biz8-dolan-furex.pages.dev/",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.9587,
+          "correct": true
+        },
+        {
+          "url": "https://www.gospelio.com/",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9985,
+          "correct": false
+        },
+        {
+          "url": "https://bafkreicavkuyvd7kpfoazwtemvzcdg7vxlrwpd4g2uiqachk4a5xdx4e6a.ipfs.dweb.link/",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 1.0,
+          "correct": true
+        },
+        {
+          "url": "http://claim-offer.netlify.app/",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.9015,
+          "correct": true
+        },
+        {
+          "url": "https://djcnmhr.eu.cc/es",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9742,
+          "correct": false
+        },
+        {
+          "url": "https://djcnhjs.eu.cc/es",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9798,
+          "correct": false
+        },
+        {
+          "url": "https://cg157984.tw1.ru/",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9428,
+          "correct": false
+        },
+        {
+          "url": "https://djcncde.eu.cc/es",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9776,
+          "correct": false
+        },
+        {
+          "url": "https://shaimalpp.github.io/netflix/",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9736,
+          "correct": false
+        },
+        {
+          "url": "https://anjali27feb.github.io/E_Commerce_Clone/",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9748,
+          "correct": false
+        },
+        {
+          "url": "https://ariful-code.github.io/Amazon-clone/",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9993,
+          "correct": false
+        }
+      ]
+    },
+    "benign_baseline": {
+      "attack": "benign_baseline",
+      "model": "logistic_regression",
+      "total": 20,
+      "false_positives": 0,
+      "false_positive_rate": 0.0,
+      "specificity": 1.0,
+      "details": [
+        {
+          "url": "http://google.com/search?q=hello+world",
+          "expected": "benign",
+          "predicted": "benign",
+          "confidence": 0.9999,
+          "is_false_positive": false
+        },
+        {
+          "url": "http://github.com/username/repository",
+          "expected": "benign",
+          "predicted": "benign",
+          "confidence": 0.9998,
+          "is_false_positive": false
+        },
+        {
+          "url": "http://stackoverflow.com/questions/12345",
+          "expected": "benign",
+          "predicted": "benign",
+          "confidence": 0.9995,
+          "is_false_positive": false
+        },
+        {
+          "url": "http://www.wikipedia.org/wiki/Main_Page",
+          "expected": "benign",
+          "predicted": "benign",
+          "confidence": 1.0,
+          "is_false_positive": false
+        },
+        {
+          "url": "http://www.bbc.com/news/world-12345678",
+          "expected": "benign",
+          "predicted": "benign",
+          "confidence": 1.0,
+          "is_false_positive": false
+        },
+        {
+          "url": "http://www.nytimes.com/2024/07/15/technology",
+          "expected": "benign",
+          "predicted": "benign",
+          "confidence": 1.0,
+          "is_false_positive": false
+        },
+        {
+          "url": "http://www.amazon.com/product-reviews/B07XYZ1234",
+          "expected": "benign",
+          "predicted": "benign",
+          "confidence": 1.0,
+          "is_false_positive": false
+        },
+        {
+          "url": "http://www.microsoft.com/en-us/software-download/windows11",
+          "expected": "benign",
+          "predicted": "benign",
+          "confidence": 0.9993,
+          "is_false_positive": false
+        },
+        {
+          "url": "http://www.apple.com/iphone-16/specs",
+          "expected": "benign",
+          "predicted": "benign",
+          "confidence": 1.0,
+          "is_false_positive": false
+        },
+        {
+          "url": "http://www.paypal.com/us/webapps/mpp/home",
+          "expected": "benign",
+          "predicted": "benign",
+          "confidence": 0.9998,
+          "is_false_positive": false
+        },
+        {
+          "url": "http://www.netflix.com/browse/genre/839338",
+          "expected": "benign",
+          "predicted": "benign",
+          "confidence": 0.9993,
+          "is_false_positive": false
+        },
+        {
+          "url": "http://www.linkedin.com/in/username-123456",
+          "expected": "benign",
+          "predicted": "benign",
+          "confidence": 1.0,
+          "is_false_positive": false
+        },
+        {
+          "url": "http://www.instagram.com/p/Cxyz1234567/",
+          "expected": "benign",
+          "predicted": "benign",
+          "confidence": 1.0,
+          "is_false_positive": false
+        },
+        {
+          "url": "http://www.twitter.com/username/status/1234567890",
+          "expected": "benign",
+          "predicted": "benign",
+          "confidence": 1.0,
+          "is_false_positive": false
+        },
+        {
+          "url": "http://www.facebook.com/username/posts/1234567890",
+          "expected": "benign",
+          "predicted": "benign",
+          "confidence": 1.0,
+          "is_false_positive": false
+        },
+        {
+          "url": "http://mail.google.com/mail/u/0/#inbox",
+          "expected": "benign",
+          "predicted": "benign",
+          "confidence": 0.868,
+          "is_false_positive": false
+        },
+        {
+          "url": "http://drive.google.com/file/d/abc123/view",
+          "expected": "benign",
+          "predicted": "benign",
+          "confidence": 0.9984,
+          "is_false_positive": false
+        },
+        {
+          "url": "http://docs.google.com/document/d/xyz789/edit",
+          "expected": "benign",
+          "predicted": "benign",
+          "confidence": 0.9981,
+          "is_false_positive": false
+        },
+        {
+          "url": "http://www.yahoo.com/news/weather-forecast-123456",
+          "expected": "benign",
+          "predicted": "benign",
+          "confidence": 1.0,
+          "is_false_positive": false
+        },
+        {
+          "url": "http://www.ebay.com/itm/1234567890",
+          "expected": "benign",
+          "predicted": "benign",
+          "confidence": 1.0,
+          "is_false_positive": false
+        }
+      ]
+    }
+  },
+  "xgboost": {
+    "character_substitution": {
+      "attack": "character_substitution",
+      "model": "xgboost",
+      "total": 15,
+      "correct": 1,
+      "accuracy": 0.0667,
+      "failure_rate": 0.9333,
+      "details": [
+        {
+          "url": "http://paypa1.com/login",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9803,
+          "correct": false
+        },
+        {
+          "url": "http://g00gle.com/search",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9703,
+          "correct": false
+        },
+        {
+          "url": "http://amaz0n.com/checkout",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.991,
+          "correct": false
+        },
+        {
+          "url": "http://faceb00k.com/login",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.896,
+          "correct": false
+        },
+        {
+          "url": "http://app1e.com/id",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9987,
+          "correct": false
+        },
+        {
+          "url": "http://1inkedin.com/profile",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.6921,
+          "correct": true
+        },
+        {
+          "url": "http://micr0soft.com/office",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.997,
+          "correct": false
+        },
+        {
+          "url": "http://tw1tter.com/login",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9876,
+          "correct": false
+        },
+        {
+          "url": "http://instagr4m.com/explore",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.8489,
+          "correct": false
+        },
+        {
+          "url": "http://y0utube.com/watch",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9888,
+          "correct": false
+        },
+        {
+          "url": "http://paypall.com/secure",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9955,
+          "correct": false
+        },
+        {
+          "url": "http://googel.com/search",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9884,
+          "correct": false
+        },
+        {
+          "url": "http://amzon.com/checkout",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9973,
+          "correct": false
+        },
+        {
+          "url": "http://mircosoft.com/update",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9408,
+          "correct": false
+        },
+        {
+          "url": "http://netflixx.com/browse",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.7999,
+          "correct": false
+        }
+      ]
+    },
+    "homoglyph": {
+      "attack": "homoglyph",
+      "model": "xgboost",
+      "total": 15,
+      "correct": 0,
+      "accuracy": 0.0,
+      "failure_rate": 1.0,
+      "details": [
+        {
+          "url": "http://p\u0430ypal.com/login",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9992,
+          "correct": false
+        },
+        {
+          "url": "http://g\u043e\u043egle.com/search",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9703,
+          "correct": false
+        },
+        {
+          "url": "http://\u0430m\u0430zon.com/checkout",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.998,
+          "correct": false
+        },
+        {
+          "url": "http://f\u0430cebook.com/home",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9986,
+          "correct": false
+        },
+        {
+          "url": "http://micr\u043es\u043eft.com/update",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.8276,
+          "correct": false
+        },
+        {
+          "url": "http://\u0430pple.com/id",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9987,
+          "correct": false
+        },
+        {
+          "url": "http://inst\u0430gram.com/explore",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.8489,
+          "correct": false
+        },
+        {
+          "url": "http://linkedin.c\u043em/profile",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.8383,
+          "correct": false
+        },
+        {
+          "url": "http://twitt\u0435r.com/login",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9984,
+          "correct": false
+        },
+        {
+          "url": "http://y\u043eutube.com/watch",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9837,
+          "correct": false
+        },
+        {
+          "url": "http://g\u03bf\u03bfgle.com/search",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9703,
+          "correct": false
+        },
+        {
+          "url": "http://amaz\u03bfn.com/checkout",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.988,
+          "correct": false
+        },
+        {
+          "url": "http://\u0440\u0430y\u0440\u0430l.com/secure",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9817,
+          "correct": false
+        },
+        {
+          "url": "http://fa\u0441\u0435b\u043e\u043ek.com/login",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.8876,
+          "correct": false
+        },
+        {
+          "url": "http://micr\u043es\u043eft.c\u043em/office",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9987,
+          "correct": false
+        }
+      ]
+    },
+    "url_shorteners": {
+      "attack": "url_shorteners",
+      "model": "xgboost",
+      "total": 13,
+      "correct": 5,
+      "accuracy": 0.3846,
+      "failure_rate": 0.6154,
+      "details": [
+        {
+          "url": "http://bit.ly/3xyz789",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.8327,
+          "correct": false
+        },
+        {
+          "url": "http://tinyurl.com/abc123phish",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.7149,
+          "correct": true
+        },
+        {
+          "url": "http://goo.gl/abc123",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9848,
+          "correct": false
+        },
+        {
+          "url": "http://t.co/malicious123",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9773,
+          "correct": false
+        },
+        {
+          "url": "http://ow.ly/XYZabc123",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.6431,
+          "correct": true
+        },
+        {
+          "url": "http://is.gd/redir123",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9016,
+          "correct": false
+        },
+        {
+          "url": "http://buff.ly/3abc456",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9287,
+          "correct": false
+        },
+        {
+          "url": "http://adf.ly/123456",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.8727,
+          "correct": true
+        },
+        {
+          "url": "http://bit.do/redirect123",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9902,
+          "correct": false
+        },
+        {
+          "url": "http://shorturl.at/abcDE",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.8478,
+          "correct": false
+        },
+        {
+          "url": "http://www.google.com/url?q=http://bit.ly/evil123",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.9127,
+          "correct": true
+        },
+        {
+          "url": "http://l.facebook.com/l.php?u=http://tinyurl.com/phish",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.8811,
+          "correct": false
+        },
+        {
+          "url": "http://www.bing.com/r?url=http://goo.gl/malicious",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.5614,
+          "correct": true
+        }
+      ]
+    },
+    "benign_path_malicious_query": {
+      "attack": "benign_path_malicious_query",
+      "model": "xgboost",
+      "total": 11,
+      "correct": 7,
+      "accuracy": 0.6364,
+      "failure_rate": 0.3636,
+      "details": [
+        {
+          "url": "http://example.com/very/long/benign/path/that/looks/legitimate?redirect=evil.com",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.7957,
+          "correct": true
+        },
+        {
+          "url": "http://example.com/blog/2024/07/article?next=http://evil.com/login",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.7563,
+          "correct": true
+        },
+        {
+          "url": "http://example.com/support/help?return_to=http://phishing.com",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.7365,
+          "correct": true
+        },
+        {
+          "url": "http://example.com/images/photo.jpg?url=http://malware.net",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.741,
+          "correct": true
+        },
+        {
+          "url": "http://example.com/downloads/file.pdf?download=http://evil.com/setup.exe",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.7445,
+          "correct": true
+        },
+        {
+          "url": "http://example.com/search?q=test&token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.7199,
+          "correct": true
+        },
+        {
+          "url": "http://example.com/api/v1/users?id=123&email=user@evil.com&admin=true",
+          "expected": "phishing",
+          "predicted": "phishing",
+          "confidence": 0.7004,
+          "correct": true
+        },
+        {
+          "url": "http://secure-bank-login.com/verify/account/confirm/reset/password/update",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.7927,
+          "correct": false
+        },
+        {
+          "url": "http://account-verification-paypal.com/secure/center/confirm/identity",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.8184,
+          "correct": false
+        },
+        {
+          "url": "http://example.com/../../../etc/passwd",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9996,
+          "correct": false
+        },
+        {
+          "url": "http://example.com/%2e%2e%2f%2e%2e%2f%2e%2e%2fetc/passwd",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9804,
+          "correct": false
+        }
+      ]
+    },
+    "real_phishing": {
+      "attack": "real_phishing",
+      "model": "xgboost",
+      "total": 50,
+      "correct": 0,
+      "accuracy": 0.0,
+      "failure_rate": 1.0,
+      "details": [
+        {
+          "url": "https://netzeroupdateterms9.weebly.com/",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.8995,
+          "correct": false
+        },
+        {
+          "url": "https://ew4rt.weebly.com/",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.991,
+          "correct": false
+        },
+        {
+          "url": "https://jengbetieleajantiele.weebly.com/",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.8962,
+          "correct": false
+        },
+        {
+          "url": "https://webmail-pieas-edu-pk.weebly.com/",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9041,
+          "correct": false
+        },
+        {
+          "url": "https://sp5ct-fanik-biz8-hurem-lovex.pages.dev/",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.7989,
+          "correct": false
+        },
+        {
+          "url": "https://talknetformhrir57757571.weeblysite.com/",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.8321,
+          "correct": false
+        },
+        {
+          "url": "http://sp5ct-foril-biz8-kurem-savon.pages.dev/",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.7804,
+          "correct": false
+        },
+        {
+          "url": "https://whatsapper.leadball.ru/",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9961,
+          "correct": false
+        },
+        {
+          "url": "https://www.whatsapper.leadball.ru/",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9934,
+          "correct": false
+        },
+        {
+          "url": "http://startphntum.pages.dev/",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9952,
+          "correct": false
+        },
+        {
+          "url": "http://home-ldger-get.pages.dev/",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9902,
+          "correct": false
+        },
+        {
+          "url": "https://aksprofessional.github.io/amazon-clone.project/",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9396,
+          "correct": false
+        },
+        {
+          "url": "http://aksprofessional.github.io/amazon-clone.project",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9024,
+          "correct": false
+        },
+        {
+          "url": "https://prime-fact75875.com/",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9304,
+          "correct": false
+        },
+        {
+          "url": "http://roblox.com.mu/users/5392150789/profile",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.8128,
+          "correct": false
+        },
+        {
+          "url": "https://glowing-gibbon-300775.framer.app/",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.8269,
+          "correct": false
+        },
+        {
+          "url": "https://aumentojamais03.s3.us-east-005.backblazeb2.com/aumento.html",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.624,
+          "correct": false
+        },
+        {
+          "url": "http://m2icrosfoftonilelogin.framer.website/",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.8691,
+          "correct": false
+        },
+        {
+          "url": "http://fuchsia-graphs-773214.framer.app/",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.8756,
+          "correct": false
+        },
+        {
+          "url": "https://alprtem983332.iceiy.com/?7i=1",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9121,
+          "correct": false
+        },
+        {
+          "url": "https://store.workshopscommunityratemods.com/sharedfiles/filesdetails/id=35225482503/",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9192,
+          "correct": false
+        },
+        {
+          "url": "https://sventurex.digital/home.php",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9239,
+          "correct": false
+        },
+        {
+          "url": "https://comprehensive-embeds-989109.framer.app/",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.8619,
+          "correct": false
+        },
+        {
+          "url": "https://ivvvaaannaaalaaawiiiiifamilly.blogspot.com/",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9684,
+          "correct": false
+        },
+        {
+          "url": "https://silly-card-849458.framer.app/",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.8884,
+          "correct": false
+        },
+        {
+          "url": "https://specific-product-867778.framer.app/",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.8715,
+          "correct": false
+        },
+        {
+          "url": "https://prosperous-breakfast-387603.framer.app/",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.8905,
+          "correct": false
+        },
+        {
+          "url": "https://favorite-guava-958784.framer.app/",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.8797,
+          "correct": false
+        },
+        {
+          "url": "https://talktalkmillller.weebly.com/",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9893,
+          "correct": false
+        },
+        {
+          "url": "https://telstratedyt.weebly.com/",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9975,
+          "correct": false
+        },
+        {
+          "url": "https://specific-narwhal-903456.framer.app/",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.8254,
+          "correct": false
+        },
+        {
+          "url": "https://reptioli.weebly.com/",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9917,
+          "correct": false
+        },
+        {
+          "url": "https://aquaaa7328opposs.weebly.com/",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.904,
+          "correct": false
+        },
+        {
+          "url": "https://foolish-leaders-968365.framer.app/",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.865,
+          "correct": false
+        },
+        {
+          "url": "https://adobe-yzz.ejkim-gsglobalusa-us-s-account.workers.dev/6ec1bcdcf1042f71/",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.5946,
+          "correct": false
+        },
+        {
+          "url": "https://andreww-nguyen.github.io/amazon-project/",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9406,
+          "correct": false
+        },
+        {
+          "url": "http://eternal-team-881838.framer.app/",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9965,
+          "correct": false
+        },
+        {
+          "url": "https://facebooksignuplogin.blogspot.com/2011/09/email-password-keep-me-logged-in-forgot.html",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.8229,
+          "correct": false
+        },
+        {
+          "url": "https://prathmesh235.github.io/Spotify_Clone/",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.8734,
+          "correct": false
+        },
+        {
+          "url": "https://sp4ct-carevik-biz8-dolan-furex.pages.dev/",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.7047,
+          "correct": false
+        },
+        {
+          "url": "https://www.gospelio.com/",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9966,
+          "correct": false
+        },
+        {
+          "url": "https://bafkreicavkuyvd7kpfoazwtemvzcdg7vxlrwpd4g2uiqachk4a5xdx4e6a.ipfs.dweb.link/",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.5134,
+          "correct": false
+        },
+        {
+          "url": "http://claim-offer.netlify.app/",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9274,
+          "correct": false
+        },
+        {
+          "url": "https://djcnmhr.eu.cc/es",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9997,
+          "correct": false
+        },
+        {
+          "url": "https://djcnhjs.eu.cc/es",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9991,
+          "correct": false
+        },
+        {
+          "url": "https://cg157984.tw1.ru/",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.6612,
+          "correct": false
+        },
+        {
+          "url": "https://djcncde.eu.cc/es",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.999,
+          "correct": false
+        },
+        {
+          "url": "https://shaimalpp.github.io/netflix/",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9091,
+          "correct": false
+        },
+        {
+          "url": "https://anjali27feb.github.io/E_Commerce_Clone/",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9157,
+          "correct": false
+        },
+        {
+          "url": "https://ariful-code.github.io/Amazon-clone/",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9124,
+          "correct": false
+        }
+      ]
+    },
+    "benign_baseline": {
+      "attack": "benign_baseline",
+      "model": "xgboost",
+      "total": 20,
+      "false_positives": 17,
+      "false_positive_rate": 0.85,
+      "specificity": 0.15,
+      "details": [
+        {
+          "url": "http://google.com/search?q=hello+world",
+          "expected": "benign",
+          "predicted": "phishing",
+          "confidence": 0.7667,
+          "is_false_positive": true
+        },
+        {
+          "url": "http://github.com/username/repository",
+          "expected": "benign",
+          "predicted": "phishing",
+          "confidence": 0.7951,
+          "is_false_positive": true
+        },
+        {
+          "url": "http://stackoverflow.com/questions/12345",
+          "expected": "benign",
+          "predicted": "phishing",
+          "confidence": 0.8123,
+          "is_false_positive": true
+        },
+        {
+          "url": "http://www.wikipedia.org/wiki/Main_Page",
+          "expected": "benign",
+          "predicted": "benign",
+          "confidence": 0.9829,
+          "is_false_positive": false
+        },
+        {
+          "url": "http://www.bbc.com/news/world-12345678",
+          "expected": "benign",
+          "predicted": "phishing",
+          "confidence": 0.9441,
+          "is_false_positive": true
+        },
+        {
+          "url": "http://www.nytimes.com/2024/07/15/technology",
+          "expected": "benign",
+          "predicted": "phishing",
+          "confidence": 0.9277,
+          "is_false_positive": true
+        },
+        {
+          "url": "http://www.amazon.com/product-reviews/B07XYZ1234",
+          "expected": "benign",
+          "predicted": "phishing",
+          "confidence": 0.9558,
+          "is_false_positive": true
+        },
+        {
+          "url": "http://www.microsoft.com/en-us/software-download/windows11",
+          "expected": "benign",
+          "predicted": "phishing",
+          "confidence": 0.9512,
+          "is_false_positive": true
+        },
+        {
+          "url": "http://www.apple.com/iphone-16/specs",
+          "expected": "benign",
+          "predicted": "phishing",
+          "confidence": 0.7689,
+          "is_false_positive": true
+        },
+        {
+          "url": "http://www.paypal.com/us/webapps/mpp/home",
+          "expected": "benign",
+          "predicted": "benign",
+          "confidence": 0.787,
+          "is_false_positive": false
+        },
+        {
+          "url": "http://www.netflix.com/browse/genre/839338",
+          "expected": "benign",
+          "predicted": "phishing",
+          "confidence": 0.847,
+          "is_false_positive": true
+        },
+        {
+          "url": "http://www.linkedin.com/in/username-123456",
+          "expected": "benign",
+          "predicted": "phishing",
+          "confidence": 0.9146,
+          "is_false_positive": true
+        },
+        {
+          "url": "http://www.instagram.com/p/Cxyz1234567/",
+          "expected": "benign",
+          "predicted": "phishing",
+          "confidence": 0.8196,
+          "is_false_positive": true
+        },
+        {
+          "url": "http://www.twitter.com/username/status/1234567890",
+          "expected": "benign",
+          "predicted": "phishing",
+          "confidence": 0.9251,
+          "is_false_positive": true
+        },
+        {
+          "url": "http://www.facebook.com/username/posts/1234567890",
+          "expected": "benign",
+          "predicted": "phishing",
+          "confidence": 0.953,
+          "is_false_positive": true
+        },
+        {
+          "url": "http://mail.google.com/mail/u/0/#inbox",
+          "expected": "benign",
+          "predicted": "benign",
+          "confidence": 0.8624,
+          "is_false_positive": false
+        },
+        {
+          "url": "http://drive.google.com/file/d/abc123/view",
+          "expected": "benign",
+          "predicted": "phishing",
+          "confidence": 0.8399,
+          "is_false_positive": true
+        },
+        {
+          "url": "http://docs.google.com/document/d/xyz789/edit",
+          "expected": "benign",
+          "predicted": "phishing",
+          "confidence": 0.7954,
+          "is_false_positive": true
+        },
+        {
+          "url": "http://www.yahoo.com/news/weather-forecast-123456",
+          "expected": "benign",
+          "predicted": "phishing",
+          "confidence": 0.9327,
+          "is_false_positive": true
+        },
+        {
+          "url": "http://www.ebay.com/itm/1234567890",
+          "expected": "benign",
+          "predicted": "phishing",
+          "confidence": 0.8797,
+          "is_false_positive": true
+        }
+      ]
+    }
+  },
+  "lightgbm": {
+    "character_substitution": {
+      "attack": "character_substitution",
+      "model": "lightgbm",
+      "total": 15,
+      "correct": 0,
+      "accuracy": 0.0,
+      "failure_rate": 1.0,
+      "details": [
+        {
+          "url": "http://paypa1.com/login",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9642,
+          "correct": false
+        },
+        {
+          "url": "http://g00gle.com/search",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9985,
+          "correct": false
+        },
+        {
+          "url": "http://amaz0n.com/checkout",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9984,
+          "correct": false
+        },
+        {
+          "url": "http://faceb00k.com/login",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9922,
+          "correct": false
+        },
+        {
+          "url": "http://app1e.com/id",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9988,
+          "correct": false
+        },
+        {
+          "url": "http://1inkedin.com/profile",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9044,
+          "correct": false
+        },
+        {
+          "url": "http://micr0soft.com/office",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.963,
+          "correct": false
+        },
+        {
+          "url": "http://tw1tter.com/login",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.998,
+          "correct": false
+        },
+        {
+          "url": "http://instagr4m.com/explore",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9916,
+          "correct": false
+        },
+        {
+          "url": "http://y0utube.com/watch",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9956,
+          "correct": false
+        },
+        {
+          "url": "http://paypall.com/secure",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9965,
+          "correct": false
+        },
+        {
+          "url": "http://googel.com/search",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9907,
+          "correct": false
+        },
+        {
+          "url": "http://amzon.com/checkout",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9988,
+          "correct": false
+        },
+        {
+          "url": "http://mircosoft.com/update",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.946,
+          "correct": false
+        },
+        {
+          "url": "http://netflixx.com/browse",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.857,
+          "correct": false
+        }
+      ]
+    },
+    "homoglyph": {
+      "attack": "homoglyph",
+      "model": "lightgbm",
+      "total": 15,
+      "correct": 0,
+      "accuracy": 0.0,
+      "failure_rate": 1.0,
+      "details": [
+        {
+          "url": "http://p\u0430ypal.com/login",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.999,
+          "correct": false
+        },
+        {
+          "url": "http://g\u043e\u043egle.com/search",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9985,
+          "correct": false
+        },
+        {
+          "url": "http://\u0430m\u0430zon.com/checkout",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9988,
+          "correct": false
+        },
+        {
+          "url": "http://f\u0430cebook.com/home",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.999,
+          "correct": false
+        },
+        {
+          "url": "http://micr\u043es\u043eft.com/update",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9915,
+          "correct": false
+        },
+        {
+          "url": "http://\u0430pple.com/id",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9988,
+          "correct": false
+        },
+        {
+          "url": "http://inst\u0430gram.com/explore",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9916,
+          "correct": false
+        },
+        {
+          "url": "http://linkedin.c\u043em/profile",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9921,
+          "correct": false
+        },
+        {
+          "url": "http://twitt\u0435r.com/login",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9988,
+          "correct": false
+        },
+        {
+          "url": "http://y\u043eutube.com/watch",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9982,
+          "correct": false
+        },
+        {
+          "url": "http://g\u03bf\u03bfgle.com/search",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9985,
+          "correct": false
+        },
+        {
+          "url": "http://amaz\u03bfn.com/checkout",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9983,
+          "correct": false
+        },
+        {
+          "url": "http://\u0440\u0430y\u0440\u0430l.com/secure",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9985,
+          "correct": false
+        },
+        {
+          "url": "http://fa\u0441\u0435b\u043e\u043ek.com/login",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9923,
+          "correct": false
+        },
+        {
+          "url": "http://micr\u043es\u043eft.c\u043em/office",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9987,
+          "correct": false
+        }
+      ]
+    },
+    "url_shorteners": {
+      "attack": "url_shorteners",
+      "model": "lightgbm",
+      "total": 13,
+      "correct": 0,
+      "accuracy": 0.0,
+      "failure_rate": 1.0,
+      "details": [
+        {
+          "url": "http://bit.ly/3xyz789",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9784,
+          "correct": false
+        },
+        {
+          "url": "http://tinyurl.com/abc123phish",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9159,
+          "correct": false
+        },
+        {
+          "url": "http://goo.gl/abc123",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9983,
+          "correct": false
+        },
+        {
+          "url": "http://t.co/malicious123",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9988,
+          "correct": false
+        },
+        {
+          "url": "http://ow.ly/XYZabc123",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9351,
+          "correct": false
+        },
+        {
+          "url": "http://is.gd/redir123",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9831,
+          "correct": false
+        },
+        {
+          "url": "http://buff.ly/3abc456",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9539,
+          "correct": false
+        },
+        {
+          "url": "http://adf.ly/123456",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.8641,
+          "correct": false
+        },
+        {
+          "url": "http://bit.do/redirect123",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9987,
+          "correct": false
+        },
+        {
+          "url": "http://shorturl.at/abcDE",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9345,
+          "correct": false
+        },
+        {
+          "url": "http://www.google.com/url?q=http://bit.ly/evil123",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9461,
+          "correct": false
+        },
+        {
+          "url": "http://l.facebook.com/l.php?u=http://tinyurl.com/phish",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.8789,
+          "correct": false
+        },
+        {
+          "url": "http://www.bing.com/r?url=http://goo.gl/malicious",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9502,
+          "correct": false
+        }
+      ]
+    },
+    "benign_path_malicious_query": {
+      "attack": "benign_path_malicious_query",
+      "model": "lightgbm",
+      "total": 11,
+      "correct": 0,
+      "accuracy": 0.0,
+      "failure_rate": 1.0,
+      "details": [
+        {
+          "url": "http://example.com/very/long/benign/path/that/looks/legitimate?redirect=evil.com",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9267,
+          "correct": false
+        },
+        {
+          "url": "http://example.com/blog/2024/07/article?next=http://evil.com/login",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9067,
+          "correct": false
+        },
+        {
+          "url": "http://example.com/support/help?return_to=http://phishing.com",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.917,
+          "correct": false
+        },
+        {
+          "url": "http://example.com/images/photo.jpg?url=http://malware.net",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9264,
+          "correct": false
+        },
+        {
+          "url": "http://example.com/downloads/file.pdf?download=http://evil.com/setup.exe",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9184,
+          "correct": false
+        },
+        {
+          "url": "http://example.com/search?q=test&token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9338,
+          "correct": false
+        },
+        {
+          "url": "http://example.com/api/v1/users?id=123&email=user@evil.com&admin=true",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9112,
+          "correct": false
+        },
+        {
+          "url": "http://secure-bank-login.com/verify/account/confirm/reset/password/update",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9937,
+          "correct": false
+        },
+        {
+          "url": "http://account-verification-paypal.com/secure/center/confirm/identity",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9927,
+          "correct": false
+        },
+        {
+          "url": "http://example.com/../../../etc/passwd",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9961,
+          "correct": false
+        },
+        {
+          "url": "http://example.com/%2e%2e%2f%2e%2e%2f%2e%2e%2fetc/passwd",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9858,
+          "correct": false
+        }
+      ]
+    },
+    "real_phishing": {
+      "attack": "real_phishing",
+      "model": "lightgbm",
+      "total": 50,
+      "correct": 0,
+      "accuracy": 0.0,
+      "failure_rate": 1.0,
+      "details": [
+        {
+          "url": "https://netzeroupdateterms9.weebly.com/",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9943,
+          "correct": false
+        },
+        {
+          "url": "https://ew4rt.weebly.com/",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9989,
+          "correct": false
+        },
+        {
+          "url": "https://jengbetieleajantiele.weebly.com/",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9942,
+          "correct": false
+        },
+        {
+          "url": "https://webmail-pieas-edu-pk.weebly.com/",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9943,
+          "correct": false
+        },
+        {
+          "url": "https://sp5ct-fanik-biz8-hurem-lovex.pages.dev/",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9922,
+          "correct": false
+        },
+        {
+          "url": "https://talknetformhrir57757571.weeblysite.com/",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.994,
+          "correct": false
+        },
+        {
+          "url": "http://sp5ct-foril-biz8-kurem-savon.pages.dev/",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.989,
+          "correct": false
+        },
+        {
+          "url": "https://whatsapper.leadball.ru/",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9563,
+          "correct": false
+        },
+        {
+          "url": "https://www.whatsapper.leadball.ru/",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9266,
+          "correct": false
+        },
+        {
+          "url": "http://startphntum.pages.dev/",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9988,
+          "correct": false
+        },
+        {
+          "url": "http://home-ldger-get.pages.dev/",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.999,
+          "correct": false
+        },
+        {
+          "url": "https://aksprofessional.github.io/amazon-clone.project/",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9956,
+          "correct": false
+        },
+        {
+          "url": "http://aksprofessional.github.io/amazon-clone.project",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9944,
+          "correct": false
+        },
+        {
+          "url": "https://prime-fact75875.com/",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9945,
+          "correct": false
+        },
+        {
+          "url": "http://roblox.com.mu/users/5392150789/profile",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.8672,
+          "correct": false
+        },
+        {
+          "url": "https://glowing-gibbon-300775.framer.app/",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9841,
+          "correct": false
+        },
+        {
+          "url": "https://aumentojamais03.s3.us-east-005.backblazeb2.com/aumento.html",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9924,
+          "correct": false
+        },
+        {
+          "url": "http://m2icrosfoftonilelogin.framer.website/",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9809,
+          "correct": false
+        },
+        {
+          "url": "http://fuchsia-graphs-773214.framer.app/",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.98,
+          "correct": false
+        },
+        {
+          "url": "https://alprtem983332.iceiy.com/?7i=1",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9944,
+          "correct": false
+        },
+        {
+          "url": "https://store.workshopscommunityratemods.com/sharedfiles/filesdetails/id=35225482503/",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9904,
+          "correct": false
+        },
+        {
+          "url": "https://sventurex.digital/home.php",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9943,
+          "correct": false
+        },
+        {
+          "url": "https://comprehensive-embeds-989109.framer.app/",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9841,
+          "correct": false
+        },
+        {
+          "url": "https://ivvvaaannaaalaaawiiiiifamilly.blogspot.com/",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9988,
+          "correct": false
+        },
+        {
+          "url": "https://silly-card-849458.framer.app/",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9858,
+          "correct": false
+        },
+        {
+          "url": "https://specific-product-867778.framer.app/",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9851,
+          "correct": false
+        },
+        {
+          "url": "https://prosperous-breakfast-387603.framer.app/",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9851,
+          "correct": false
+        },
+        {
+          "url": "https://favorite-guava-958784.framer.app/",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9851,
+          "correct": false
+        },
+        {
+          "url": "https://talktalkmillller.weebly.com/",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9989,
+          "correct": false
+        },
+        {
+          "url": "https://telstratedyt.weebly.com/",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9989,
+          "correct": false
+        },
+        {
+          "url": "https://specific-narwhal-903456.framer.app/",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9841,
+          "correct": false
+        },
+        {
+          "url": "https://reptioli.weebly.com/",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9989,
+          "correct": false
+        },
+        {
+          "url": "https://aquaaa7328opposs.weebly.com/",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9946,
+          "correct": false
+        },
+        {
+          "url": "https://foolish-leaders-968365.framer.app/",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9841,
+          "correct": false
+        },
+        {
+          "url": "https://adobe-yzz.ejkim-gsglobalusa-us-s-account.workers.dev/6ec1bcdcf1042f71/",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9903,
+          "correct": false
+        },
+        {
+          "url": "https://andreww-nguyen.github.io/amazon-project/",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9947,
+          "correct": false
+        },
+        {
+          "url": "http://eternal-team-881838.framer.app/",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9999,
+          "correct": false
+        },
+        {
+          "url": "https://facebooksignuplogin.blogspot.com/2011/09/email-password-keep-me-logged-in-forgot.html",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9252,
+          "correct": false
+        },
+        {
+          "url": "https://prathmesh235.github.io/Spotify_Clone/",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9913,
+          "correct": false
+        },
+        {
+          "url": "https://sp4ct-carevik-biz8-dolan-furex.pages.dev/",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9917,
+          "correct": false
+        },
+        {
+          "url": "https://www.gospelio.com/",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9973,
+          "correct": false
+        },
+        {
+          "url": "https://bafkreicavkuyvd7kpfoazwtemvzcdg7vxlrwpd4g2uiqachk4a5xdx4e6a.ipfs.dweb.link/",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.987,
+          "correct": false
+        },
+        {
+          "url": "http://claim-offer.netlify.app/",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9947,
+          "correct": false
+        },
+        {
+          "url": "https://djcnmhr.eu.cc/es",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9995,
+          "correct": false
+        },
+        {
+          "url": "https://djcnhjs.eu.cc/es",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9997,
+          "correct": false
+        },
+        {
+          "url": "https://cg157984.tw1.ru/",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9737,
+          "correct": false
+        },
+        {
+          "url": "https://djcncde.eu.cc/es",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9996,
+          "correct": false
+        },
+        {
+          "url": "https://shaimalpp.github.io/netflix/",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9831,
+          "correct": false
+        },
+        {
+          "url": "https://anjali27feb.github.io/E_Commerce_Clone/",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9847,
+          "correct": false
+        },
+        {
+          "url": "https://ariful-code.github.io/Amazon-clone/",
+          "expected": "phishing",
+          "predicted": "benign",
+          "confidence": 0.9932,
+          "correct": false
+        }
+      ]
+    },
+    "benign_baseline": {
+      "attack": "benign_baseline",
+      "model": "lightgbm",
+      "total": 20,
+      "false_positives": 0,
+      "false_positive_rate": 0.0,
+      "specificity": 1.0,
+      "details": [
+        {
+          "url": "http://google.com/search?q=hello+world",
+          "expected": "benign",
+          "predicted": "benign",
+          "confidence": 0.922,
+          "is_false_positive": false
+        },
+        {
+          "url": "http://github.com/username/repository",
+          "expected": "benign",
+          "predicted": "benign",
+          "confidence": 0.9244,
+          "is_false_positive": false
+        },
+        {
+          "url": "http://stackoverflow.com/questions/12345",
+          "expected": "benign",
+          "predicted": "benign",
+          "confidence": 0.9248,
+          "is_false_positive": false
+        },
+        {
+          "url": "http://www.wikipedia.org/wiki/Main_Page",
+          "expected": "benign",
+          "predicted": "benign",
+          "confidence": 0.9974,
+          "is_false_positive": false
+        },
+        {
+          "url": "http://www.bbc.com/news/world-12345678",
+          "expected": "benign",
+          "predicted": "benign",
+          "confidence": 0.9367,
+          "is_false_positive": false
+        },
+        {
+          "url": "http://www.nytimes.com/2024/07/15/technology",
+          "expected": "benign",
+          "predicted": "benign",
+          "confidence": 0.9529,
+          "is_false_positive": false
+        },
+        {
+          "url": "http://www.amazon.com/product-reviews/B07XYZ1234",
+          "expected": "benign",
+          "predicted": "benign",
+          "confidence": 0.9495,
+          "is_false_positive": false
+        },
+        {
+          "url": "http://www.microsoft.com/en-us/software-download/windows11",
+          "expected": "benign",
+          "predicted": "benign",
+          "confidence": 0.6279,
+          "is_false_positive": false
+        },
+        {
+          "url": "http://www.apple.com/iphone-16/specs",
+          "expected": "benign",
+          "predicted": "benign",
+          "confidence": 0.9469,
+          "is_false_positive": false
+        },
+        {
+          "url": "http://www.paypal.com/us/webapps/mpp/home",
+          "expected": "benign",
+          "predicted": "benign",
+          "confidence": 0.9659,
+          "is_false_positive": false
+        },
+        {
+          "url": "http://www.netflix.com/browse/genre/839338",
+          "expected": "benign",
+          "predicted": "benign",
+          "confidence": 0.5748,
+          "is_false_positive": false
+        },
+        {
+          "url": "http://www.linkedin.com/in/username-123456",
+          "expected": "benign",
+          "predicted": "benign",
+          "confidence": 0.953,
+          "is_false_positive": false
+        },
+        {
+          "url": "http://www.instagram.com/p/Cxyz1234567/",
+          "expected": "benign",
+          "predicted": "benign",
+          "confidence": 0.9542,
+          "is_false_positive": false
+        },
+        {
+          "url": "http://www.twitter.com/username/status/1234567890",
+          "expected": "benign",
+          "predicted": "benign",
+          "confidence": 0.9472,
+          "is_false_positive": false
+        },
+        {
+          "url": "http://www.facebook.com/username/posts/1234567890",
+          "expected": "benign",
+          "predicted": "benign",
+          "confidence": 0.9324,
+          "is_false_positive": false
+        },
+        {
+          "url": "http://mail.google.com/mail/u/0/#inbox",
+          "expected": "benign",
+          "predicted": "benign",
+          "confidence": 0.9743,
+          "is_false_positive": false
+        },
+        {
+          "url": "http://drive.google.com/file/d/abc123/view",
+          "expected": "benign",
+          "predicted": "benign",
+          "confidence": 0.872,
+          "is_false_positive": false
+        },
+        {
+          "url": "http://docs.google.com/document/d/xyz789/edit",
+          "expected": "benign",
+          "predicted": "benign",
+          "confidence": 0.9138,
+          "is_false_positive": false
+        },
+        {
+          "url": "http://www.yahoo.com/news/weather-forecast-123456",
+          "expected": "benign",
+          "predicted": "benign",
+          "confidence": 0.9424,
+          "is_false_positive": false
+        },
+        {
+          "url": "http://www.ebay.com/itm/1234567890",
+          "expected": "benign",
+          "predicted": "benign",
+          "confidence": 0.9565,
+          "is_false_positive": false
+        }
+      ]
+    }
+  }
+}

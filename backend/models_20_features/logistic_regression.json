@@ -1,0 +1,32 @@
+{
+  "Model": "Logistic Regression",
+  "Accuracy": 0.8680102299734201,
+  "Precision": 0.9056342896647079,
+  "Recall": 0.8201886373275705,
+  "F1": 0.8607962524309917,
+  "ROC_AUC": 0.9587038182712545,
+  "Training_Time": 233.79,
+  "feature_count": 20,
+  "feature_order": [
+    "has_www",
+    "has_mx_record",
+    "entropy_path",
+    "HasSocialNet",
+    "URLSimilarityIndex",
+    "entropy",
+    "uses_https",
+    "has_ns_record",
+    "HasCopyrightInfo",
+    "dns_resolves",
+    "hostname_length",
+    "entropy_hostname",
+    "HasDescription",
+    "url_entropy",
+    "creation_year",
+    "has_txt_record",
+    "has_ip",
+    "IsHTTPS",
+    "domain_age_days",
+    "entropy_url"
+  ]
+}

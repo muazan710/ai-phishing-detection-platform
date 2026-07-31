@@ -27,6 +27,7 @@ const GMAIL_EXCLUDE_PATTERNS = [
 
 let observer = null;
 let scanTimeout = null;
+let isScanning = false; // Flag to prevent recursive scanning
 
 function initObserver() {
   // Disconnect existing observer
@@ -43,14 +44,30 @@ function initObserver() {
   }
 
   // Create observer with debouncing
-  observer = new MutationObserver(() => {
+  observer = new MutationObserver((mutations) => {
+    // Skip if mutations are from our own badge insertions
+    const hasOurChanges = mutations.some(mutation => {
+      return Array.from(mutation.addedNodes).some(node => {
+        return node.nodeType === 1 && (
+          node.classList?.contains('phishing-badge') ||
+          node.querySelector?.('.phishing-badge')
+        );
+      });
+    });
+    
+    if (hasOurChanges) return; // Ignore our own changes
+    
     // Clear existing timeout
     if (scanTimeout) {
       clearTimeout(scanTimeout);
     }
     // Debounce scan by 500ms
     scanTimeout = setTimeout(() => {
-      scanLinksInContainer(emailBody);
+      if (!isScanning) {
+        isScanning = true;
+        scanLinksInContainer(emailBody);
+        setTimeout(() => { isScanning = false; }, 100);
+      }
     }, 500);
   });
 
@@ -61,7 +78,13 @@ function initObserver() {
   });
 
   // Initial scan after a delay
-  setTimeout(() => scanLinksInContainer(emailBody), 1000);
+  setTimeout(() => {
+    if (!isScanning) {
+      isScanning = true;
+      scanLinksInContainer(emailBody);
+      setTimeout(() => { isScanning = false; }, 100);
+    }
+  }, 1000);
 }
 
 function findEmailBody() {

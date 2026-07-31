@@ -1,6 +1,7 @@
 // Gmail Phishing Extension - Simple Content Script
 
 const scannedUrls = new Set();
+let isScanning = false;
 
 // Gmail link patterns to skip
 const SKIP_PATTERNS = [
@@ -14,6 +15,10 @@ const SKIP_PATTERNS = [
 
 // Simple scan function
 function scanLinks() {
+  // Prevent concurrent scans
+  if (isScanning) return;
+  isScanning = true;
+  
   const links = document.querySelectorAll('a[href]');
   
   links.forEach(link => {
@@ -55,6 +60,9 @@ function scanLinks() {
     addBadge(link, 'scanning');
     scanLink(link, href);
   });
+  
+  // Release scan lock after a short delay
+  setTimeout(() => { isScanning = false; }, 1000);
 }
 
 // Add badge to link

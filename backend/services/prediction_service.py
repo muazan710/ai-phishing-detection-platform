@@ -37,7 +37,8 @@ import shap
 from services.domain_intel import get_domain_intelligence
 from services.feature_extractor import build_feature_vector
 from services.virus_check import check_url_reputation
-from services.ai_agent import explain_prediction
+from services.ai_agent import explain_prediction, verify_url_content
+from services.page_content import get_content_features
 
 # ---- Load artifacts ONCE at startup, not per-request ----
 # This file lives at: backend/services/prediction_service.py
@@ -196,11 +197,26 @@ def predict_url(url: str, model_name: str = "ensemble") -> dict:
         risk_override_reason = "Domain does not exist (no DNS resolution or WHOIS record)"
 
     # Typosquatting override: if detected as typosquatting, override to high risk
-    if raw_features.get("is_typosquatting") and risk_level == "safe":
+    if raw_features.get("_is_typosquatting") and risk_level == "safe":
         risk_level = "high_risk"
-        risk_override_reason = f"Detected as typosquatting attack mimicking {raw_features.get('typosquatting_target', 'unknown')}"
+        risk_override_reason = f"Detected as typosquatting attack mimicking {raw_features.get('_typosquatting_target', 'unknown')}"
 
-    # 5. VirusTotal reputation (free tier, fails soft)
+    # 5. LLM-based content verification for false positive reduction
+    # Only verify if model says "safe" but we want to double-check
+    if risk_level == "safe" and not risk_override_reason:
+        try:
+            content_info = get_content_features(url)
+            page_text = content_info.get("page_text", "")
+            if page_text:
+                is_legitimate, llm_explanation = verify_url_content(url, page_text)
+                if not is_legitimate:
+                    risk_level = "high_risk"
+                    risk_override_reason = f"LLM content analysis: {llm_explanation}"
+        except Exception as e:
+            print(f"[prediction_service] LLM verification failed: {e}")
+            # Continue with original prediction if LLM fails
+
+    # 6. VirusTotal reputation (free tier, fails soft)
     vt_result = check_url_reputation(url)
 
     # VirusTotal override: if flagged by many vendors, override to high risk

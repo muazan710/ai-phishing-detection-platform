@@ -43,6 +43,74 @@ def _fallback_explanation(url: str, prediction: str, top_shap_features: list[dic
     return "\n".join(lines)
 
 
+def verify_url_content(url: str, page_content: str) -> tuple[bool, str]:
+    """
+    Use LLM to verify if the URL content is legitimate or phishing.
+    Returns (is_legitimate, explanation).
+    
+    This helps reduce false positives by having the AI analyze the actual
+    page content before making a final decision.
+    """
+    prompt = f"""You are a security expert analyzing a webpage for phishing indicators.
+
+URL: {url}
+
+Page content (first 2000 characters):
+{page_content[:2000]}
+
+Analyze this content and determine if it's a legitimate website or a phishing attempt.
+Consider:
+- Brand impersonation (does it claim to be Microsoft, Google, etc. without being the real site?)
+- Suspicious forms asking for passwords, credit cards, or personal info
+- Poor grammar, spelling errors, or unprofessional design
+- Urgency tactics ("your account will be deleted", "act now", etc.)
+- Mismatched branding or logos
+
+Respond with exactly one of these two lines:
+LEGITIMATE: [brief explanation why it's legitimate]
+PHISHING: [brief explanation why it's phishing]
+
+Then provide a 2-3 sentence analysis of the content.
+"""
+
+    try:
+        response = requests.post(
+            f"{OLLAMA_BASE_URL}/api/generate",
+            json={
+                "model": OLLAMA_MODEL,
+                "prompt": prompt,
+                "stream": False,
+                "options": {
+                    "temperature": 0.2,
+                    "num_predict": 200,
+                }
+            },
+            timeout=30
+        )
+        
+        if response.status_code == 200:
+            result = response.json().get("response", "").strip()
+            
+            # Parse the response
+            if result.startswith("LEGITIMATE:"):
+                explanation = result.replace("LEGITIMATE:", "").strip()
+                return True, explanation
+            elif result.startswith("PHISHING:"):
+                explanation = result.replace("PHISHING:", "").strip()
+                return False, explanation
+            else:
+                # Fallback: try to detect from content
+                is_legit = "legitimate" in result.lower() and "phishing" not in result.lower()
+                return is_legit, result
+        else:
+            print(f"[ai_agent] Ollama API error: {response.status_code}")
+            return True, "Unable to verify (API error)"
+            
+    except Exception as e:
+        print(f"[ai_agent] Ollama connection error: {e}")
+        return True, "Unable to verify (connection error)"
+
+
 def explain_prediction(
     url: str,
     prediction: str,

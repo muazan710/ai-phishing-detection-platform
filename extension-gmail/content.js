@@ -1,7 +1,6 @@
 // Gmail Phishing Extension - Simple Content Script
 
 const scannedUrls = new Set();
-const processedLinks = new WeakSet(); // Track link elements already processed
 
 // Gmail link patterns to skip
 const SKIP_PATTERNS = [
@@ -19,38 +18,38 @@ function scanLinks() {
   
   links.forEach(link => {
     // Skip if this link element was already processed
-    if (processedLinks.has(link)) return;
+    if (link.hasAttribute('data-phishing-processed')) return;
     
     const href = link.getAttribute('href');
     
     // Skip if already has badge
     if (link.querySelector('.phishing-badge')) {
-      processedLinks.add(link);
+      link.setAttribute('data-phishing-processed', 'true');
       return;
     }
     
     // Skip if link already has our badge as sibling
     if (link.nextElementSibling?.classList?.contains('phishing-badge')) {
-      processedLinks.add(link);
+      link.setAttribute('data-phishing-processed', 'true');
       return;
     }
     
     // Skip invalid links
     if (!href || href.startsWith('#') || href.startsWith('javascript:') || href.startsWith('mailto:')) {
-      processedLinks.add(link);
+      link.setAttribute('data-phishing-processed', 'true');
       return;
     }
     
     // Skip Gmail links
     for (const pattern of SKIP_PATTERNS) {
       if (href.includes(pattern)) {
-        processedLinks.add(link);
+        link.setAttribute('data-phishing-processed', 'true');
         return;
       }
     }
     
     // Mark this link as processed
-    processedLinks.add(link);
+    link.setAttribute('data-phishing-processed', 'true');
     
     // Add badge and scan
     addBadge(link, 'scanning');

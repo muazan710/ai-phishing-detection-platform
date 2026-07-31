@@ -1,10 +1,7 @@
 // Content script for Gmail extension
 // Automatically scans links in emails and injects safety badges
 
-console.log('🛡️🛡️🛡️ GMAIL EXTENSION CONTENT SCRIPT LOADED 🛡️🛡️🛡️');
-console.log('📍 Window location:', window.location.href);
-console.log('📍 Window name:', window.name);
-console.log('📍 Frame element:', window.frameElement);
+console.log('🛡️ Gmail Extension loaded');
 
 const scannedUrls = new Set();
 const MAX_RETRIES = 2;
@@ -29,35 +26,42 @@ const GMAIL_EXCLUDE_PATTERNS = [
 ];
 
 let observer = null;
+let scanTimeout = null;
 
 function initObserver() {
-  console.log('🔍 Gmail Extension: Initializing observer');
-  
-  // Try to find email body, but also scan entire document if not found
-  let emailBody = findEmailBody();
-  
-  if (!emailBody) {
-    console.log('⚠️ Gmail Extension: Email body not found, scanning entire document');
-    emailBody = document.body;
-  }
-
-  console.log('✅ Gmail Extension: Scanning container:', emailBody);
-
+  // Disconnect existing observer
   if (observer) {
     observer.disconnect();
   }
 
+  // Try to find email body
+  let emailBody = findEmailBody();
+  
+  if (!emailBody) {
+    // If not found, scan entire document
+    emailBody = document.body;
+  }
+
+  // Create observer with debouncing
   observer = new MutationObserver(() => {
-    scanLinksInContainer(emailBody);
+    // Clear existing timeout
+    if (scanTimeout) {
+      clearTimeout(scanTimeout);
+    }
+    // Debounce scan by 500ms
+    scanTimeout = setTimeout(() => {
+      scanLinksInContainer(emailBody);
+    }, 500);
   });
 
+  // Observe with limited scope
   observer.observe(emailBody, {
     childList: true,
     subtree: true
   });
 
-  console.log('👀 Gmail Extension: Observer started');
-  scanLinksInContainer(emailBody);
+  // Initial scan after a delay
+  setTimeout(() => scanLinksInContainer(emailBody), 1000);
 }
 
 function findEmailBody() {
@@ -69,33 +73,16 @@ function findEmailBody() {
 }
 
 function scanLinksInContainer(container) {
-  if (!container) {
-    console.log('❌ Gmail Extension: No container to scan');
-    return;
-  }
+  if (!container) return;
 
   const links = container.querySelectorAll('a[href]');
-  console.log('🔗🔗🔗 Gmail Extension: FOUND', links.length, 'LINKS IN CONTAINER 🔗🔗🔗');
   
-  if (links.length === 0) {
-    console.log('⚠️ Gmail Extension: No links found, container HTML:', container.innerHTML.substring(0, 200));
-  }
-  
-  links.forEach((link, index) => {
+  links.forEach((link) => {
     const href = link.getAttribute('href');
-    console.log(`🔗 Link ${index}:`, href);
     
-    if (link.querySelector('.phishing-badge')) {
-      console.log(`  ↪️ Already has badge, skipping`);
-      return;
-    }
-    
-    if (!href || shouldSkipLink(href, link)) {
-      console.log(`  ↪️ Skipping link:`, href);
-      return;
-    }
+    if (link.querySelector('.phishing-badge')) return;
+    if (!href || shouldSkipLink(href, link)) return;
 
-    console.log(`  ↪️ Scanning link:`, href);
     addBadge(link, 'scanning');
     scanLink(link, href);
   });
@@ -111,13 +98,8 @@ function shouldSkipLink(href, link) {
 }
 
 function addBadge(link, status, data = null) {
-  console.log('🎨 Gmail Extension: Adding badge with status:', status);
-  
   const existingBadge = link.querySelector('.phishing-badge');
-  if (existingBadge) {
-    console.log('  ↪️ Removing existing badge');
-    existingBadge.remove();
-  }
+  if (existingBadge) existingBadge.remove();
 
   const badge = document.createElement('span');
   badge.className = 'phishing-badge';
@@ -155,27 +137,20 @@ function addBadge(link, status, data = null) {
     badge.setAttribute('data-risk', data.risk_level);
   }
 
-  console.log('  ↪️ Inserting badge after link');
   link.parentNode.insertBefore(badge, link.nextSibling);
-  console.log('  ↪️ Badge inserted successfully');
 }
 
 async function scanLink(link, url) {
-  console.log('📡 Gmail Extension: Scanning:', url);
-  
   try {
     const response = await chrome.runtime.sendMessage({ action: 'scanUrl', url });
-    console.log('📥 Gmail Extension: Response:', response);
     
     if (response.success) {
       scannedUrls.add(url);
       updateBadge(link, response.data);
     } else {
-      console.error('❌ Gmail Extension: Failed:', response.error);
       addBadge(link, 'failed');
     }
   } catch (error) {
-    console.error('❌ Gmail Extension: Error:', error);
     addBadge(link, 'failed');
   }
 }

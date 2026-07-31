@@ -1,8 +1,6 @@
 // Background service worker for Gmail extension
 // Handles API calls to backend
 
-console.log('🛡️ Gmail Phishing Extension: Background loaded');
-
 const scanCache = new Map();
 const CACHE_TTL = 10 * 60 * 1000;
 
@@ -42,7 +40,6 @@ function cacheResult(url, result) {
 }
 
 async function scanUrl(url) {
-  console.log('🔍 Background: Scanning', url);
   const cached = getCachedResult(url);
   if (cached) return cached;
 
@@ -60,18 +57,14 @@ async function scanUrl(url) {
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
 
     const data = await response.json();
-    console.log('✅ Background: Success');
     cacheResult(url, data);
     return data;
   } catch (error) {
-    console.error('❌ Background: Error', error);
     throw error;
   }
 }
 
 chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
-  console.log('📨 Background: Message', request.action);
-  
   if (request.action === 'scanUrl') {
     scanUrl(request.url)
       .then(result => sendResponse({ success: true, data: result }))

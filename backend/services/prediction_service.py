@@ -192,26 +192,28 @@ def predict_url(url: str, model_name: str = "ensemble") -> dict:
     # resolution AND no WHOIS record) is inherently suspicious regardless of
     # what the ML model's confidence says — don't let a low-confidence
     # "safe" prediction hide a dead/unregistered domain.
-    if not domain_info["domain_exists"] and risk_level == "safe":
+    if not domain_info["domain_exists"] and risk_level == "safe" and confidence < 0.8:
         risk_level = "suspicious"
         risk_override_reason = "Domain does not exist (no DNS resolution or WHOIS record)"
 
-    # Typosquatting override: if detected as typosquatting, override to high risk
-    if raw_features.get("_is_typosquatting") and risk_level == "safe":
-        risk_level = "high_risk"
-        risk_override_reason = f"Detected as typosquatting attack mimicking {raw_features.get('_typosquatting_target', 'unknown')}"
+    # Typosquatting override: only override if confidence is low
+    # This prevents false positives on legitimate sites with similar names
+    if raw_features.get("_is_typosquatting") and risk_level == "safe" and confidence < 0.7:
+        risk_level = "suspicious"
+        risk_override_reason = f"Similar to legitimate domain {raw_features.get('_typosquatting_target', 'unknown')} - please verify"
 
     # 5. LLM-based content verification for false positive reduction
-    # Only verify if model says "safe" but we want to double-check
-    if risk_level == "safe" and not risk_override_reason:
+    # Only verify if model prediction is uncertain (medium confidence)
+    # This prevents LLM from overriding high-confidence legitimate predictions
+    if 0.5 < confidence < 0.8 and risk_level == "safe" and not risk_override_reason:
         try:
             content_info = get_content_features(url)
             page_text = content_info.get("page_text", "")
             if page_text:
                 is_legitimate, llm_explanation = verify_url_content(url, page_text)
                 if not is_legitimate:
-                    risk_level = "high_risk"
-                    risk_override_reason = f"LLM content analysis: {llm_explanation}"
+                    risk_level = "suspicious"
+                    risk_override_reason = f"Content analysis: {llm_explanation}"
         except Exception as e:
             print(f"[prediction_service] LLM verification failed: {e}")
             # Continue with original prediction if LLM fails

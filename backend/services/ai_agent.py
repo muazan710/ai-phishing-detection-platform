@@ -51,16 +51,24 @@ def verify_url_content(url: str, page_content: str) -> tuple[bool, str]:
     This helps reduce false positives by having the AI analyze the actual
     page content before making a final decision.
     """
-    prompt = f"""You are a security expert analyzing a webpage for phishing indicators.
+    prompt = f"""You are a neutral security expert analyzing a webpage.
 
 URL: {url}
 
 Page content (first 2000 characters):
 {page_content[:2000]}
 
-Analyze this content and determine if it's a legitimate website or a phishing attempt.
-Consider:
-- Brand impersonation (does it claim to be Microsoft, Google, etc. without being the real site?)
+Analyze this content objectively. Look for BOTH legitimate and suspicious indicators:
+
+Legitimate indicators:
+- Professional design and branding
+- Clear company information and contact details
+- Proper SSL certificate and secure connection
+- No suspicious forms asking for sensitive data
+- Professional language and grammar
+
+Suspicious indicators:
+- Brand impersonation (claiming to be Microsoft, Google, etc. without being the real site)
 - Suspicious forms asking for passwords, credit cards, or personal info
 - Poor grammar, spelling errors, or unprofessional design
 - Urgency tactics ("your account will be deleted", "act now", etc.)
@@ -70,7 +78,8 @@ Respond with exactly one of these two lines:
 LEGITIMATE: [brief explanation why it's legitimate]
 PHISHING: [brief explanation why it's phishing]
 
-Then provide a 2-3 sentence analysis of the content.
+Be FAIR and NEUTRAL. Only mark as PHISHING if there are CLEAR, STRONG indicators of phishing.
+If content appears legitimate or you're uncertain, mark as LEGITIMATE.
 """
 
     try:

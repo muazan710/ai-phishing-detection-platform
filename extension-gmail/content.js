@@ -1,7 +1,10 @@
 // Content script for Gmail extension
 // Automatically scans links in emails and injects safety badges
 
-console.log('🛡️ Gmail Phishing Extension: Content script loaded');
+console.log('🛡️🛡️🛡️ GMAIL EXTENSION CONTENT SCRIPT LOADED 🛡️🛡️🛡️');
+console.log('📍 Window location:', window.location.href);
+console.log('📍 Window name:', window.name);
+console.log('📍 Frame element:', window.frameElement);
 
 const scannedUrls = new Set();
 const MAX_RETRIES = 2;
@@ -29,14 +32,16 @@ let observer = null;
 
 function initObserver() {
   console.log('🔍 Gmail Extension: Initializing observer');
-  const emailBody = findEmailBody();
+  
+  // Try to find email body, but also scan entire document if not found
+  let emailBody = findEmailBody();
+  
   if (!emailBody) {
-    console.log('⚠️ Gmail Extension: Email body not found, retrying in 1s');
-    setTimeout(initObserver, 1000);
-    return;
+    console.log('⚠️ Gmail Extension: Email body not found, scanning entire document');
+    emailBody = document.body;
   }
 
-  console.log('✅ Gmail Extension: Email body found');
+  console.log('✅ Gmail Extension: Scanning container:', emailBody);
 
   if (observer) {
     observer.disconnect();
@@ -64,18 +69,33 @@ function findEmailBody() {
 }
 
 function scanLinksInContainer(container) {
-  if (!container) return;
+  if (!container) {
+    console.log('❌ Gmail Extension: No container to scan');
+    return;
+  }
 
   const links = container.querySelectorAll('a[href]');
-  console.log('🔗 Gmail Extension: Found', links.length, 'links');
+  console.log('🔗🔗🔗 Gmail Extension: FOUND', links.length, 'LINKS IN CONTAINER 🔗🔗🔗');
   
-  links.forEach((link) => {
+  if (links.length === 0) {
+    console.log('⚠️ Gmail Extension: No links found, container HTML:', container.innerHTML.substring(0, 200));
+  }
+  
+  links.forEach((link, index) => {
     const href = link.getAttribute('href');
+    console.log(`🔗 Link ${index}:`, href);
     
-    if (link.querySelector('.phishing-badge')) return;
-    if (!href || shouldSkipLink(href, link)) return;
+    if (link.querySelector('.phishing-badge')) {
+      console.log(`  ↪️ Already has badge, skipping`);
+      return;
+    }
+    
+    if (!href || shouldSkipLink(href, link)) {
+      console.log(`  ↪️ Skipping link:`, href);
+      return;
+    }
 
-    console.log('🎯 Gmail Extension: Scanning:', href);
+    console.log(`  ↪️ Scanning link:`, href);
     addBadge(link, 'scanning');
     scanLink(link, href);
   });
@@ -91,8 +111,13 @@ function shouldSkipLink(href, link) {
 }
 
 function addBadge(link, status, data = null) {
+  console.log('🎨 Gmail Extension: Adding badge with status:', status);
+  
   const existingBadge = link.querySelector('.phishing-badge');
-  if (existingBadge) existingBadge.remove();
+  if (existingBadge) {
+    console.log('  ↪️ Removing existing badge');
+    existingBadge.remove();
+  }
 
   const badge = document.createElement('span');
   badge.className = 'phishing-badge';
@@ -130,7 +155,9 @@ function addBadge(link, status, data = null) {
     badge.setAttribute('data-risk', data.risk_level);
   }
 
+  console.log('  ↪️ Inserting badge after link');
   link.parentNode.insertBefore(badge, link.nextSibling);
+  console.log('  ↪️ Badge inserted successfully');
 }
 
 async function scanLink(link, url) {

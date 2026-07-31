@@ -25,9 +25,7 @@ function scanLinks() {
     // Skip if this link element was already processed
     if (link.hasAttribute('data-phishing-processed')) return;
     
-    const href = link.getAttribute('href');
-    
-    // Skip if already has badge
+    // Skip if already has ANY badge (scanning, safe, suspicious, danger, failed)
     if (link.querySelector('.phishing-badge')) {
       link.setAttribute('data-phishing-processed', 'true');
       return;
@@ -38,6 +36,8 @@ function scanLinks() {
       link.setAttribute('data-phishing-processed', 'true');
       return;
     }
+    
+    const href = link.getAttribute('href');
     
     // Skip invalid links
     if (!href || href.startsWith('#') || href.startsWith('javascript:') || href.startsWith('mailto:')) {
@@ -53,7 +53,7 @@ function scanLinks() {
       }
     }
     
-    // Mark this link as processed
+    // Mark this link as processed permanently
     link.setAttribute('data-phishing-processed', 'true');
     
     // Add badge and scan

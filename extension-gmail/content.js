@@ -46,7 +46,7 @@ function addBadge(link, status, data = null) {
   
   switch (status) {
     case 'scanning':
-      badge.innerHTML = '⋯';
+      badge.innerHTML = '<div class="spinner"></div>';
       badge.title = 'Scanning...';
       break;
     case 'safe':

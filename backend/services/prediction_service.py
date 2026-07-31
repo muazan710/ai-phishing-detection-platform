@@ -195,6 +195,11 @@ def predict_url(url: str, model_name: str = "ensemble") -> dict:
         risk_level = "suspicious"
         risk_override_reason = "Domain does not exist (no DNS resolution or WHOIS record)"
 
+    # Typosquatting override: if detected as typosquatting, override to high risk
+    if raw_features.get("is_typosquatting") and risk_level == "safe":
+        risk_level = "high_risk"
+        risk_override_reason = f"Detected as typosquatting attack mimicking {raw_features.get('typosquatting_target', 'unknown')}"
+
     # 5. VirusTotal reputation (free tier, fails soft)
     vt_result = check_url_reputation(url)
 

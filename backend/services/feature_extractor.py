@@ -73,6 +73,107 @@ def _is_ip_address(hostname: str) -> bool:
         return False
 
 
+def _detect_typosquatting(domain: str) -> tuple[bool, str]:
+    """
+    Detect typosquatting attacks using multiple heuristics.
+    Returns (is_typosquatting, matched_legitimate_domain).
+    """
+    domain = domain.lower()
+    
+    for legit in KNOWN_LEGITIMATE_DOMAINS:
+        legit_lower = legit.lower()
+        
+        # Exact match - not typosquatting
+        if domain == legit_lower:
+            continue
+            
+        # Check if domain is a subdomain of legitimate domain
+        if domain.endswith(f".{legit_lower}"):
+            continue
+            
+        # Check if legitimate domain is a subdomain of this domain
+        if legit_lower.endswith(f".{domain}"):
+            continue
+            
+        # Levenshtein distance check for character substitutions/deletions/insertions
+        # A distance of 1-2 characters is suspicious for similar-length domains
+        if abs(len(domain) - len(legit_lower)) <= 2:
+            distance = _levenshtein_distance(domain, legit_lower)
+            if distance <= 2 and distance > 0:
+                return True, legit_lower
+        
+        # Check for common typosquatting patterns
+        # Character substitutions
+        if _is_one_char_substitution(domain, legit_lower):
+            return True, legit_lower
+            
+        # Character transpositions
+        if _is_one_char_transposition(domain, legit_lower):
+            return True, legit_lower
+            
+        # Missing character
+        if _is_one_char_deletion(domain, legit_lower):
+            return True, legit_lower
+            
+        # Extra character
+        if _is_one_char_insertion(domain, legit_lower):
+            return True, legit_lower
+            
+    return False, ""
+
+
+def _levenshtein_distance(s1: str, s2: str) -> int:
+    """Calculate Levenshtein distance between two strings."""
+    if len(s1) < len(s2):
+        return _levenshtein_distance(s2, s1)
+    
+    if len(s2) == 0:
+        return len(s1)
+    
+    previous_row = range(len(s2) + 1)
+    for i, c1 in enumerate(s1):
+        current_row = [i + 1]
+        for j, c2 in enumerate(s2):
+            insertions = previous_row[j + 1] + 1
+            deletions = current_row[j] + 1
+            substitutions = previous_row[j] + (c1 != c2)
+            current_row.append(min(insertions, deletions, substitutions))
+        previous_row = current_row
+    
+    return previous_row[-1]
+
+
+def _is_one_char_substitution(s1: str, s2: str) -> bool:
+    """Check if strings differ by exactly one character substitution."""
+    if len(s1) != len(s2):
+        return False
+    diff_count = sum(1 for a, b in zip(s1, s2) if a != b)
+    return diff_count == 1
+
+
+def _is_one_char_transposition(s1: str, s2: str) -> bool:
+    """Check if strings differ by exactly one character transposition."""
+    if len(s1) != len(s2):
+        return False
+    diff_count = sum(1 for a, b in zip(s1, s2) if a != b)
+    return diff_count == 2  # Two differences means one transposition
+
+
+def _is_one_char_deletion(s1: str, s2: str) -> bool:
+    """Check if s1 can become s2 by deleting one character."""
+    if len(s1) != len(s2) + 1:
+        return False
+    for i in range(len(s1)):
+        if s1[:i] + s1[i+1:] == s2:
+            return True
+    return False
+
+
+def _is_one_char_insertion(s1: str, s2: str) -> bool:
+    """Check if s1 can become s2 by inserting one character."""
+    return _is_one_char_deletion(s2, s1)
+
+
 def _url_similarity_index(domain: str) -> float:
     """Proxy for URLSimilarityIndex: highest string-similarity ratio (0-1)
     between this domain and any known legitimate domain. A LOW score close
@@ -99,6 +200,9 @@ def extract_features(url: str) -> dict:
 
     domain_info = get_domain_intelligence(url)
     content_info = get_content_features(url)
+
+    # Detect typosquatting (for rule-based override, not model feature)
+    is_typosquatting, matched_legit = _detect_typosquatting(domain_info["domain"])
 
     # Distinct entropy calculations for different URL components
     full_url = url if "://" in url else f"http://{url}"
@@ -137,6 +241,8 @@ def extract_features(url: str) -> dict:
         "IsHTTPS": 0,  # Always 0 to match original training data (was all NaN → fillna(0))
         "domain_age_days": domain_info["domain_age_days"] or UNKNOWN_DOMAIN_AGE_FALLBACK_DAYS,
         "entropy_url": _shannon_entropy(domain_and_path),  # Domain + path (excludes scheme)
+        "_is_typosquatting": is_typosquatting,  # Internal flag for rule-based override (not passed to model)
+        "_typosquatting_target": matched_legit,  # Internal flag for rule-based override (not passed to model)
     }
 
     return features

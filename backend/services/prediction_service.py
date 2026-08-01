@@ -35,7 +35,7 @@ import numpy as np
 import shap
 
 from services.domain_intel import get_domain_intelligence
-from services.feature_extractor import build_feature_vector, WHITELISTED_DOMAINS
+from services.feature_extractor import build_feature_vector
 from services.virus_check import check_url_reputation
 from services.ai_agent import explain_prediction, verify_url_content
 from services.page_content import get_content_features
@@ -153,40 +153,17 @@ def predict_url(url: str, model_name: str = "ensemble") -> dict:
         model_name: Model to use ('ensemble' or specific model name)
     """
     from urllib.parse import urlparse
+    from services.feature_extractor import WHITELISTED_DOMAINS
     
-    # Whitelist check: if domain is in whitelist, immediately return safe
+    # Check if domain is whitelisted (for confidence adjustment, not bypass)
     parsed_url = urlparse(url if "://" in url else f"http://{url}")
     domain = parsed_url.hostname or ""
     
+    is_whitelisted = False
     for whitelisted in WHITELISTED_DOMAINS:
         if domain == whitelisted or domain.endswith(f".{whitelisted}"):
-            return {
-                "prediction": "0",  # safe
-                "confidence": 1.0,
-                "risk_level": "safe",
-                "risk_override_reason": f"Domain '{domain}' is in trusted whitelist",
-                "shap_explanation": [],
-                "lime_explanation": [],
-                "domain_intelligence": {
-                    "domain": domain,
-                    "domain_exists": True,
-                    "domain_age_days": 3650,
-                    "creation_date": "2000-01-01",
-                    "registrar": "Unknown",
-                    "has_mx_record": True,
-                    "has_ns_record": True,
-                    "has_txt_record": True,
-                    "dns_resolves": True,
-                },
-                "virus_total": {"checked": False},
-                "ai_explanation": f"✅ SAFE — '{domain}' is a well-known legitimate platform in the trusted whitelist.",
-                "raw_features": {},
-                "model_info": {
-                    "model_type": MODEL_METADATA.get("model"),
-                    "model_used": model_name,
-                    "sklearn_version": MODEL_METADATA.get("sklearn_version"),
-                },
-            }
+            is_whitelisted = True
+            break
     
     # 1. Feature extraction
     feature_vector, raw_features = build_feature_vector(url, FEATURE_ORDER)
@@ -202,6 +179,15 @@ def predict_url(url: str, model_name: str = "ensemble") -> dict:
 
     risk_level = _confidence_to_risk_level(prediction_label, confidence)
     risk_override_reason = None
+    decision_factors = []  # Track all decision factors for transparency
+
+    # If whitelisted, boost confidence for safe predictions
+    if is_whitelisted and prediction_label in ("0", "legitimate", "safe", "benign"):
+        confidence = min(confidence + 0.15, 0.99)
+        decision_factors.append("Whitelisted domain - confidence boosted")
+        if risk_level != "safe":
+            risk_level = "safe"
+            risk_override_reason = f"Domain '{domain}' is in trusted whitelist"
 
     # 3. Real per-prediction SHAP explanation (not global feature importance)
     shap_values = _explainer.shap_values(X)
@@ -228,20 +214,22 @@ def predict_url(url: str, model_name: str = "ensemble") -> dict:
     # resolution AND no WHOIS record) is inherently suspicious regardless of
     # what the ML model's confidence says — don't let a low-confidence
     # "safe" prediction hide a dead/unregistered domain.
-    if not domain_info["domain_exists"] and risk_level == "safe" and confidence < 0.8:
+    if not domain_info["domain_exists"] and risk_level == "safe" and confidence < 0.75:
         risk_level = "suspicious"
         risk_override_reason = "Domain does not exist (no DNS resolution or WHOIS record)"
+        decision_factors.append("Domain existence check - flagged as suspicious")
 
-    # Typosquatting override: only override if confidence is low
+    # Typosquatting override: only override if confidence is low AND not whitelisted
     # This prevents false positives on legitimate sites with similar names
-    if raw_features.get("_is_typosquatting") and risk_level == "safe" and confidence < 0.7:
+    if not is_whitelisted and raw_features.get("_is_typosquatting") and risk_level == "safe" and confidence < 0.65:
         risk_level = "suspicious"
         risk_override_reason = f"Similar to legitimate domain {raw_features.get('_typosquatting_target', 'unknown')} - please verify"
+        decision_factors.append("Typosquatting detection - flagged for review")
 
     # 5. LLM-based content verification for false positive reduction
-    # Only verify if model prediction is uncertain (medium confidence)
+    # Only verify if model prediction is uncertain (medium confidence) AND not whitelisted
     # This prevents LLM from overriding high-confidence legitimate predictions
-    if 0.5 < confidence < 0.8 and risk_level == "safe" and not risk_override_reason:
+    if not is_whitelisted and 0.5 < confidence < 0.75 and risk_level == "safe" and not risk_override_reason:
         try:
             content_info = get_content_features(url)
             page_text = content_info.get("page_text", "")
@@ -250,6 +238,7 @@ def predict_url(url: str, model_name: str = "ensemble") -> dict:
                 if not is_legitimate:
                     risk_level = "suspicious"
                     risk_override_reason = f"Content analysis: {llm_explanation}"
+                    decision_factors.append("LLM content analysis - flagged as suspicious")
         except Exception as e:
             print(f"[prediction_service] LLM verification failed: {e}")
             # Continue with original prediction if LLM fails
@@ -278,6 +267,7 @@ def predict_url(url: str, model_name: str = "ensemble") -> dict:
         "confidence": round(confidence, 4),
         "risk_level": risk_level,
         "risk_override_reason": risk_override_reason,
+        "decision_factors": decision_factors,  # Transparency: show all factors that influenced decision
         "shap_explanation": top_shap_features,
         "lime_explanation": lime_explanation,  # Added for comparison
         "domain_intelligence": {

@@ -37,8 +37,7 @@ import shap
 from services.domain_intel import get_domain_intelligence
 from services.feature_extractor import build_feature_vector
 from services.virus_check import check_url_reputation
-from services.ai_agent import explain_prediction, verify_url_content
-from services.page_content import get_content_features
+from services.ai_agent import explain_prediction
 
 # ---- Load artifacts ONCE at startup, not per-request ----
 # This file lives at: backend/services/prediction_service.py
@@ -226,24 +225,7 @@ def predict_url(url: str, model_name: str = "ensemble") -> dict:
         risk_override_reason = f"Similar to legitimate domain {raw_features.get('_typosquatting_target', 'unknown')} - please verify"
         decision_factors.append("Typosquatting detection - flagged for review")
 
-    # 5. LLM-based content verification for false positive reduction
-    # Only verify if model prediction is uncertain (medium confidence) AND not whitelisted
-    # This prevents LLM from overriding high-confidence legitimate predictions
-    if not is_whitelisted and 0.5 < confidence < 0.75 and risk_level == "safe" and not risk_override_reason:
-        try:
-            content_info = get_content_features(url)
-            page_text = content_info.get("page_text", "")
-            if page_text:
-                is_legitimate, llm_explanation = verify_url_content(url, page_text)
-                if not is_legitimate:
-                    risk_level = "suspicious"
-                    risk_override_reason = f"Content analysis: {llm_explanation}"
-                    decision_factors.append("LLM content analysis - flagged as suspicious")
-        except Exception as e:
-            print(f"[prediction_service] LLM verification failed: {e}")
-            # Continue with original prediction if LLM fails
-
-    # 6. VirusTotal reputation (free tier, fails soft)
+    # 5. VirusTotal reputation (free tier, fails soft)
     vt_result = check_url_reputation(url)
 
     # VirusTotal override: if flagged by many vendors, override to high risk

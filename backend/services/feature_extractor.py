@@ -42,6 +42,17 @@ KNOWN_LEGITIMATE_DOMAINS = (
     "x.com", "youtube.com", "wikipedia.org", "yahoo.com", "ebay.com",
     "bankofamerica.com", "chase.com", "wellsfargo.com", "dropbox.com", "adobe.com",
     "github.com", "office.com", "outlook.com", "gmail.com", "whatsapp.com",
+    "reddit.com", "tiktok.com", "spotify.com", "twitch.tv", "discord.com",
+    "zoom.us", "slack.com", "notion.so", "figma.com", "canva.com",
+)
+
+# Whitelist: domains that are ALWAYS considered safe regardless of model prediction
+# This prevents false positives on well-known legitimate platforms
+WHITELISTED_DOMAINS = (
+    "youtube.com", "youtu.be", "google.com", "google.co.in", "google.co.uk",
+    "facebook.com", "instagram.com", "twitter.com", "x.com",
+    "linkedin.com", "reddit.com", "tiktok.com", "spotify.com",
+    "netflix.com", "amazon.com", "apple.com", "microsoft.com",
 )
 
 # Used when WHOIS lookup fails/returns nothing (common for cloud subdomains

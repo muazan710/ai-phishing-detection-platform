@@ -78,7 +78,7 @@ MOCK_VT_RESULT_CLEAN = {
 
 MOCK_VT_RESULT_MALICIOUS = {
     "checked": True,
-    "malicious_votes": 17,
+    "malicious_votes": 20,  # Updated to match new threshold (was 17, now requires 20+)
     "suspicious_votes": 1,
     "harmless_votes": 42,
     "reputation_score": 0.2917,
@@ -144,7 +144,7 @@ def test_predict_response_has_expected_schema(mock_external_services_clean):
     assert 0.0 <= data["confidence"] <= 1.0
     assert data["risk_level"] in ("safe", "low_risk", "suspicious", "high_risk")
     assert isinstance(data["shap_explanation"], list)
-    assert len(data["raw_features"]) == 20
+    assert len(data["raw_features"]) == 22  # Updated to include typosquatting features
 
 
 def test_predict_rejects_missing_url():
@@ -154,13 +154,13 @@ def test_predict_rejects_missing_url():
 
 def test_virustotal_override_escalates_risk_level(mock_external_services_malicious_vt):
     """Regression test for the bug where VirusTotal flagged a URL as malicious
-    (17 vendors) but the dashboard still showed 'SAFE' because the ML model's
+    (20+ vendors) but the dashboard still showed 'SAFE' because the ML model's
     own confidence was used in isolation. This must not regress."""
     response = client.post("/predict/", json={"url": "https://suspicious-test-domain.example"})
     data = response.json()
 
     assert data["risk_level"] in ("suspicious", "high_risk"), (
-        "VirusTotal flagged 17 vendors as malicious, but risk_level was not escalated. "
+        "VirusTotal flagged 20+ vendors as malicious, but risk_level was not escalated. "
         "Check the override logic in services/prediction_service.py."
     )
     assert data["risk_override_reason"] is not None

@@ -99,8 +99,23 @@ function addBadge(link, status, data = null) {
       link.style.opacity = '0.6';
       break;
     case 'failed':
-      badge.innerHTML = '?';
-      badge.title = 'Failed';
+    case 'timeout':
+      badge.innerHTML = '❓';
+      badge.title = 'Scan timed out - click to retry';
+      badge.style.cursor = 'pointer';
+      badge.style.color = '#999';
+      badge.style.backgroundColor = '#f0f0f0';
+      // Add click-to-retry functionality
+      badge.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        // Remove the failed badge
+        badge.remove();
+        // Remove from scanned set to allow retry
+        scannedUrls.delete(link.getAttribute('href'));
+        // Re-scan this link
+        scanLink(link, link.getAttribute('href'));
+      });
       break;
   }
 
@@ -122,12 +137,22 @@ async function scanLink(link, url) {
       else if (risk === 'high_risk') addBadge(link, 'high_risk');
       else addBadge(link, 'suspicious');
     } else {
-      addBadge(link, 'failed');
+      // Check if error is due to timeout
+      if (response.error && response.error.includes('aborted')) {
+        addBadge(link, 'timeout');
+      } else {
+        addBadge(link, 'failed');
+      }
     }
   } catch (error) {
-    addBadge(link, 'failed');
+    // Check if error is due to timeout
+    if (error.message && error.message.includes('aborted')) {
+      addBadge(link, 'timeout');
+    } else {
+      addBadge(link, 'failed');
+    }
   } finally {
-    // Remove from scanning set
+    // Remove from scanning set - this ensures even timed-out requests free up their slot
     scannedUrls.delete(url);
   }
 }

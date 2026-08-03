@@ -47,12 +47,19 @@ async function scanUrl(url) {
   const headers = { 'Content-Type': 'application/json' };
   if (config.apiKey) headers['X-API-Key'] = config.apiKey;
 
+  // Add 10-second timeout to prevent indefinite hanging
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 10000);
+
   try {
     const response = await fetch(`${config.apiUrl}/predict/`, {
       method: 'POST',
       headers: headers,
-      body: JSON.stringify({ url: url, model: 'ensemble' })
+      body: JSON.stringify({ url: url, model: 'ensemble' }),
+      signal: controller.signal
     });
+
+    clearTimeout(timeoutId);
 
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
 
@@ -60,6 +67,7 @@ async function scanUrl(url) {
     cacheResult(url, data);
     return data;
   } catch (error) {
+    clearTimeout(timeoutId);
     throw error;
   }
 }

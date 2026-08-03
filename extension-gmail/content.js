@@ -108,9 +108,8 @@ function updateBadge(link, status, data = null) {
       link.style.opacity = '0.6';
       break;
     case 'failed':
-    case 'timeout':
-      badge.innerHTML = '❓';
-      badge.title = 'Scan timed out - click to retry';
+      badge.innerHTML = '❌';
+      badge.title = 'Scan failed - backend unreachable';
       badge.style.cursor = 'pointer';
       badge.style.color = '#999';
       badge.style.backgroundColor = '#f0f0f0';
@@ -146,24 +145,15 @@ async function scanLink(link, url) {
       updateBadge(link, risk);
       link.dataset.phishguardStatus = 'done';
     } else {
-      // Check if error is due to timeout
-      if (response.error && response.error.includes('aborted')) {
-        updateBadge(link, 'timeout');
-        link.dataset.phishguardStatus = 'done';
-      } else {
-        updateBadge(link, 'failed');
-        link.dataset.phishguardStatus = 'done';
-      }
-    }
-  } catch (error) {
-    // Check if error is due to timeout
-    if (error.message && error.message.includes('aborted')) {
-      updateBadge(link, 'timeout');
-      link.dataset.phishguardStatus = 'done';
-    } else {
+      // Only show error on genuine failures (network errors, backend down)
+      // With 60s timeout, an 'aborted' error indicates a genuine backend/network failure
       updateBadge(link, 'failed');
       link.dataset.phishguardStatus = 'done';
     }
+  } catch (error) {
+    // Only show error on genuine failures
+    updateBadge(link, 'failed');
+    link.dataset.phishguardStatus = 'done';
   } finally {
     // Remove from scanning set - this ensures even timed-out requests free up their slot
     scannedUrls.delete(url);

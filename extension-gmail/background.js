@@ -47,9 +47,11 @@ async function scanUrl(url) {
   const headers = { 'Content-Type': 'application/json' };
   if (config.apiKey) headers['X-API-Key'] = config.apiKey;
 
-  // Add 10-second timeout to prevent indefinite hanging
+  // Add 30-second timeout to prevent indefinite hanging
+  // Backend runs steps sequentially: feature extraction, SHAP, WHOIS (4s), DNS, VirusTotal, AI explanation
+  // These can add up to 15-20s total, so we need a longer timeout
   const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), 10000);
+  const timeoutId = setTimeout(() => controller.abort(), 30000);
 
   try {
     const response = await fetch(`${config.apiUrl}/predict/`, {

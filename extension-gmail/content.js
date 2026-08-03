@@ -2,6 +2,7 @@
 
 const scannedUrls = new Set();
 const scanResults = new Map(); // Cache scan results: url -> { risk_level, ... }
+const linkBadges = new Map(); // Track badge elements per link: linkElement -> badgeElement
 let isScanning = false;
 
 // Gmail link patterns to skip
@@ -25,11 +26,8 @@ function scanLinks() {
   links.forEach(link => {
     const href = link.getAttribute('href');
     
-    // Skip if already has any badge
-    if (link.querySelector('.phishing-badge')) return;
-    
-    // Skip if link already has our badge as sibling
-    if (link.nextElementSibling?.classList?.contains('phishing-badge')) return;
+    // Skip if already marked as done (has final result)
+    if (link.dataset.phishguardStatus === 'done') return;
     
     // Skip invalid links
     if (!href || href.startsWith('#') || href.startsWith('javascript:') || href.startsWith('mailto:')) return;
@@ -44,10 +42,8 @@ function scanLinks() {
       const result = scanResults.get(href);
       const risk = result.risk_level;
       
-      if (risk === 'safe') addBadge(link, 'safe');
-      else if (risk === 'high_risk') addBadge(link, 'high_risk');
-      else addBadge(link, 'suspicious');
-      
+      updateBadge(link, risk);
+      link.dataset.phishguardStatus = 'done';
       return;
     }
     
@@ -57,8 +53,8 @@ function scanLinks() {
     // Mark this URL as being scanned
     scannedUrls.add(href);
     
-    // Add badge and scan
-    addBadge(link, 'scanning');
+    // Add or update badge to scanning state
+    updateBadge(link, 'scanning');
     scanLink(link, href);
   });
   
@@ -66,17 +62,30 @@ function scanLinks() {
   setTimeout(() => { isScanning = false; }, 1000);
 }
 
-// Add badge to link
-function addBadge(link, status, data = null) {
-  const existingBadge = link.querySelector('.phishing-badge');
-  if (existingBadge) {
-    // Don't remove existing badges - this prevents re-triggering
-    return;
+// Update badge on link (creates new or updates existing in place)
+function updateBadge(link, status, data = null) {
+  let badge = linkBadges.get(link);
+  
+  // If no badge exists, create one
+  if (!badge) {
+    badge = document.createElement('span');
+    badge.className = 'phishing-badge';
+    link.parentNode.insertBefore(badge, link.nextSibling);
+    linkBadges.set(link, badge);
   }
-
-  const badge = document.createElement('span');
+  
+  // Update badge content and styling
   badge.className = 'phishing-badge';
   badge.setAttribute('data-status', status);
+  badge.style.cursor = '';
+  badge.style.color = '';
+  badge.style.backgroundColor = '';
+  
+  // Remove any existing click handlers
+  const newBadge = badge.cloneNode(false);
+  badge.parentNode.replaceChild(newBadge, badge);
+  badge = newBadge;
+  linkBadges.set(link, badge);
   
   switch (status) {
     case 'scanning':
@@ -109,17 +118,18 @@ function addBadge(link, status, data = null) {
       badge.addEventListener('click', (e) => {
         e.preventDefault();
         e.stopPropagation();
-        // Remove the failed badge
-        badge.remove();
+        // Remove the done marker to allow retry
+        link.dataset.phishguardStatus = '';
         // Remove from scanned set to allow retry
         scannedUrls.delete(link.getAttribute('href'));
+        // Remove from results cache to force fresh scan
+        scanResults.delete(link.getAttribute('href'));
         // Re-scan this link
+        updateBadge(link, 'scanning');
         scanLink(link, link.getAttribute('href'));
       });
       break;
   }
-
-  link.parentNode.insertBefore(badge, link.nextSibling);
 }
 
 // Scan single link
@@ -133,23 +143,26 @@ async function scanLink(link, url) {
       
       const risk = response.data.risk_level;
       
-      if (risk === 'safe') addBadge(link, 'safe');
-      else if (risk === 'high_risk') addBadge(link, 'high_risk');
-      else addBadge(link, 'suspicious');
+      updateBadge(link, risk);
+      link.dataset.phishguardStatus = 'done';
     } else {
       // Check if error is due to timeout
       if (response.error && response.error.includes('aborted')) {
-        addBadge(link, 'timeout');
+        updateBadge(link, 'timeout');
+        link.dataset.phishguardStatus = 'done';
       } else {
-        addBadge(link, 'failed');
+        updateBadge(link, 'failed');
+        link.dataset.phishguardStatus = 'done';
       }
     }
   } catch (error) {
     // Check if error is due to timeout
     if (error.message && error.message.includes('aborted')) {
-      addBadge(link, 'timeout');
+      updateBadge(link, 'timeout');
+      link.dataset.phishguardStatus = 'done';
     } else {
-      addBadge(link, 'failed');
+      updateBadge(link, 'failed');
+      link.dataset.phishguardStatus = 'done';
     }
   } finally {
     // Remove from scanning set - this ensures even timed-out requests free up their slot

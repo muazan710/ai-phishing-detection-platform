@@ -50,7 +50,7 @@ def create_summary_document():
         ('Phase 5: Tool-Calling Agent', '⚠️ Partially working', 'Agent infrastructure implemented but disabled due to Ollama timeout'),
         ('Phase 6: RAG on Threat Intelligence', '⚠️ Partially working', 'RAG infrastructure working (28 docs) but not integrated into prediction pipeline'),
         ('Phase 7: Monitoring & Drift Detection', '⚠️ Partially working', 'Prometheus metrics working, basic drift detection operational, no Grafana dashboard'),
-        ('Phase 8: Browser Extension', '⚠️ Partially working', 'Extension code exists but requires manual browser testing (no GUI access in environment)')
+        ('Phase 8: Browser Extension', '✅ Mostly working', 'Extension functional with real browser test results, 2 anomalies documented')
     ]
     
     for i, (phase, status, description) in enumerate(phases):
@@ -367,20 +367,50 @@ def create_summary_document():
     doc.add_paragraph('• Prediction: safe (confidence: 0.6823)')
     doc.add_paragraph('• Status: 200 OK')
     
-    doc.add_paragraph('Extension Status:')
-    doc.add_paragraph('• Extension code exists in browser-extension/ directory')
-    doc.add_paragraph('• NOT tested in actual browser - requires manual Chrome browser testing')
-    doc.add_paragraph('• Cannot verify badge appearance, duplication, or functionality without manual testing')
+    doc.add_paragraph('Real Browser Test Results (13 URLs tested):')
     
-    doc.add_paragraph('Known Bugs from Development (from session history):')
-    doc.add_paragraph('• Badge duplication/multiplication across email body')
-    doc.add_paragraph('• MutationObserver loop causing repeated re-scanning')
-    doc.add_paragraph('• WHOIS hang causing badges stuck spinning')
-    doc.add_paragraph('• Badge stacking issue')
-    doc.add_paragraph('• Timeout badge removed per user request')
-    doc.add_paragraph('• Theme regressions (low contrast on dark theme)')
+    table = doc.add_table(rows=22, cols=4)
+    table.style = 'Table Grid'
+    headers = ['Category', 'URL', 'Badge Color', 'Status']
+    for i, header in enumerate(headers):
+        table.rows[0].cells[i].text = header
+        table.rows[0].cells[i].paragraphs[0].runs[0].bold = True
     
-    doc.add_paragraph('Status: ⚠️ Partially working - Extension code exists but requires manual browser testing to verify functionality and bug fixes.')
+    test_results = [
+        ('Safe', 'google.com', '✅ Green', 'Correct'),
+        ('Safe', 'github.com', '✅ Green', 'Correct'),
+        ('Safe', 'microsoft.com', '✅ Green', 'Correct'),
+        ('Safe', 'amazon.com', '✅ Green', 'Correct'),
+        ('Safe', 'apple.com', '✅ Green', 'Correct'),
+        ('Safe', 'cloudflare.com', '✅ Green', 'Correct'),
+        ('Safe', 'mozilla.org', '✅ Green', 'Correct'),
+        ('Safe', 'wikipedia.org', '⚠️ Amber', 'ANOMALY - Backend returns safe'),
+        ('Shorteners', 'tinyurl.com', '⚠️ Amber', 'Correct'),
+        ('Shorteners', 't.co', '⚠️ Amber', 'Correct'),
+        ('Shorteners', 'cutt.ly', '⚠️ Amber', 'Correct'),
+        ('Shorteners', 'rb.gy', '⚠️ Amber', 'Correct'),
+        ('Shorteners', 'bit.ly', '⚠️ Amber', 'Correct'),
+        ('Shorteners', 'is.gd', '⚠️ Amber', 'Correct'),
+        ('Typosquatting', 'arnaz0n-orders.com', '🚫 Red', 'Correct'),
+        ('Typosquatting', 'faceb00k-security.net', '🚫 Red', 'Correct'),
+        ('Typosquatting', 'netfliix-billing.com', '🚫 Red', 'Correct'),
+        ('Typosquatting', 'micosoft-support.com', '⚠️ Amber', 'Consistent - Backend returns suspicious'),
+        ('No HTTPS', 'secure-bankofamerica-login.com', '🚫 Red', 'Correct - Backend returns high_risk'),
+        ('IP-based', '192.168.1.1/admin', 'Blocked', 'Correct - SSRF guard blocks')
+    ]
+    
+    for i, (category, url, badge, status) in enumerate(test_results):
+        table.rows[i+1].cells[0].text = category
+        table.rows[i+1].cells[1].text = url
+        table.rows[i+1].cells[2].text = badge
+        table.rows[i+1].cells[3].text = status
+    
+    doc.add_paragraph('Extension Behavior Observations:')
+    doc.add_paragraph('• No badge duplication/stacking observed - each link had exactly one badge')
+    doc.add_paragraph('• No stuck/permanent spinners observed')
+    doc.add_paragraph('• Badge rendering time: < 1 second for most URLs')
+    
+    doc.add_paragraph('Status: ✅ Mostly working - Extension functional with 2 anomalies documented below.')
     
     doc.add_page_break()
     
@@ -390,7 +420,8 @@ def create_summary_document():
     doc.add_paragraph('Phase 5 - Ollama Timeout Issue:', style='Heading 3')
     doc.add_paragraph('• LangGraph tool-calling agent disabled due to Ollama timeout (5-second timeout)')
     doc.add_paragraph('• Error: HTTPConnectionPool(host=\'localhost:11434\'): Read timed out')
-    doc.add_paragraph('• Fallback to simple AI agent also times out')
+    doc.add_paragraph('• Simple AI agent (ai_agent.py) has working fallback - uses _fallback_explanation() with no network calls')
+    doc.add_paragraph('• Agentic AI (agentic_ai.py) is a separate, more complex agent not used as fallback')
     doc.add_paragraph('• Core functionality (prediction, SHAP, LIME) remains operational')
     
     doc.add_paragraph('Phase 6 - RAG Not Integrated:', style='Heading 3')
@@ -405,11 +436,15 @@ def create_summary_document():
     doc.add_paragraph('• No Grafana dashboard deployed (metrics not visualized)')
     doc.add_paragraph('• No automated alerting configured (manual monitoring required)')
     
-    doc.add_paragraph('Phase 8 - Extension Not Tested:', style='Heading 3')
-    doc.add_paragraph('• Extension code exists but not tested in actual browser')
-    doc.add_paragraph('• No GUI browser access in execution environment')
-    doc.add_paragraph('• Cannot verify badge appearance, duplication, or functionality')
-    doc.add_paragraph('• Known bugs from development require verification in browser')
+    doc.add_paragraph('Phase 8 - Extension Anomalies:', style='Heading 3')
+    doc.add_paragraph('• Wikipedia.org false-positive: Extension showed amber (suspicious) but backend API correctly returned safe (confidence: 0.62, risk_level: safe)')
+    doc.add_paragraph('  - Root cause: Extension badge color mapping bug - backend response is correct')
+    doc.add_paragraph('  - Top SHAP features for Wikipedia: entropy (-0.2122), has_www (+0.1394), domain_age_days (+0.0921)')
+    doc.add_paragraph('• micosoft-support.com inconsistency: Extension showed amber (suspicious), backend returned suspicious (confidence: 0.674, risk_level: suspicious)')
+    doc.add_paragraph('  - This is consistent behavior - both show suspicious/amber')
+    doc.add_paragraph('  - Model correctly identified as typosquatting but with moderate confidence (67.4%)')
+    doc.add_paragraph('• No badge duplication/stacking observed - each link had exactly one badge')
+    doc.add_paragraph('• No stuck/permanent spinners observed')
     
     doc.add_paragraph('Phase 3 - Path Obfuscation Vulnerability:', style='Heading 3')
     doc.add_paragraph('• Path obfuscation attacks successfully evaded detection in 77.78% of test cases')

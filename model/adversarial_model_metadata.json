@@ -1,0 +1,49 @@
+{
+  "model_type": "RandomForestClassifier",
+  "model_params": {
+    "n_estimators": 100,
+    "max_depth": 20,
+    "min_samples_split": 2,
+    "min_samples_leaf": 1,
+    "random_state": 42,
+    "n_jobs": -1
+  },
+  "sklearn_version": "1.9.0",
+  "training_date": "1786096521.109957",
+  "features": [
+    "has_www",
+    "has_mx_record",
+    "entropy_path",
+    "HasSocialNet",
+    "URLSimilarityIndex",
+    "entropy",
+    "uses_https",
+    "has_ns_record",
+    "HasCopyrightInfo",
+    "dns_resolves",
+    "hostname_length",
+    "entropy_hostname",
+    "HasDescription",
+    "url_entropy",
+    "creation_year",
+    "has_txt_record",
+    "has_ip",
+    "IsHTTPS",
+    "domain_age_days",
+    "entropy_url"
+  ],
+  "n_features": 20,
+  "target_column": "label",
+  "test_accuracy": 0.979255738709726,
+  "training_type": "adversarial_augmented",
+  "dataset": "augmented_master_dataset.csv",
+  "calibration": {
+    "method": "isotonic",
+    "scaler_file": "calibration_scaler_isotonic.joblib",
+    "brier_score_uncalibrated": 0.010570634587471804,
+    "brier_score_calibrated": 0.009457535952547934,
+    "brier_improvement": 0.0011130986349238703,
+    "calibration_date": "2026-08-12T10:57:26.465026",
+    "note": "Calibration applied as post-processing step. Use scaler to transform model predictions at inference time."
+  }
+}

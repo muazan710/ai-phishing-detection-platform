@@ -178,3 +178,50 @@ def test_nonexistent_domain_is_not_silently_marked_safe(mock_external_services_n
         "A nonexistent domain should never be reported as safe. "
         "Check the domain_exists override logic in services/prediction_service.py."
     )
+
+
+# ---------------------------------------------------------------------------
+# SSRF Prevention Tests
+# ---------------------------------------------------------------------------
+
+def test_predict_rejects_loopback_ip():
+    """SSRF test: URLs with loopback IP addresses (127.0.0.0/8) should be rejected."""
+    response = client.post("/predict/", json={"url": "http://127.0.0.1/admin"})
+    assert response.status_code == 422  # Pydantic validation error
+
+
+def test_predict_rejects_cloud_metadata_endpoint():
+    """SSRF test: URLs with cloud metadata endpoint (169.254.169.254) should be rejected."""
+    response = client.post("/predict/", json={"url": "http://169.254.169.254/latest/meta-data/"})
+    assert response.status_code == 422  # Pydantic validation error
+
+
+def test_predict_rejects_private_ip():
+    """SSRF test: URLs with private IP addresses (192.168.0.0/16) should be rejected."""
+    response = client.post("/predict/", json={"url": "http://192.168.1.1/admin"})
+    assert response.status_code == 422  # Pydantic validation error
+
+
+def test_predict_rejects_link_local_ip():
+    """SSRF test: URLs with link-local IP addresses (169.254.0.0/16) should be rejected."""
+    response = client.post("/predict/", json={"url": "http://169.254.1.1/test"})
+    assert response.status_code == 422  # Pydantic validation error
+
+
+def test_predict_rejects_invalid_scheme():
+    """SSRF test: URLs with non-http/https schemes should be rejected."""
+    response = client.post("/predict/", json={"url": "file:///etc/passwd"})
+    assert response.status_code == 422  # Pydantic validation error
+
+
+def test_predict_rejects_excessive_url_length():
+    """SSRF test: URLs exceeding 2048 characters should be rejected."""
+    long_url = "https://example.com/" + "a" * 2048
+    response = client.post("/predict/", json={"url": long_url})
+    assert response.status_code == 422  # Pydantic validation error
+
+
+def test_predict_accepts_normal_public_url(mock_external_services_clean):
+    """SSRF test: Normal public URLs should pass validation and be processed."""
+    response = client.post("/predict/", json={"url": "https://example.com"})
+    assert response.status_code == 200  # Should succeed

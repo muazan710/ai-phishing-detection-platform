@@ -41,13 +41,20 @@ build/
 dist/
 
 # Datasets - Large files excluded from Git
-dataset/processed/X_train.csv
-dataset/processed/X_test.csv
-dataset/processed/X_valid.csv
-dataset/processed/master_dataset.csv
-dataset/processed/engineered_dataset.csv
-dataset/raw/PhiUSIIL_Phishing_URL_Dataset.csv
-dataset/raw/final_dataset.csv
+dataset/processed/
+dataset/raw/
+dataset/*.csv
+
+# MLflow runs - Large model files
+mlruns/
+
+# ChromaDB database
+chroma_db/
+
+# Model artifacts (large files)
+model/*.joblib
+model/*.pkl
+model/*.skops
 
 # Database files
 *.db

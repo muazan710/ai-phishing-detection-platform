@@ -8,7 +8,8 @@ from typing import Dict, Any
 from services.domain_intel import get_domain_intelligence
 from services.virus_check import check_url_reputation
 from services.feature_extractor import build_feature_vector
-from services.prediction_service import model, FEATURE_ORDER
+from services.model_registry import model, FEATURE_ORDER
+from services.threat_intel_rag import get_threat_intel_rag
 import numpy as np
 import json
 
@@ -113,6 +114,102 @@ def allow_url_tool(url: str, reason: str) -> Dict[str, Any]:
     }
 
 
+def search_threat_intel_tool(query: str, source_filter: str = None) -> Dict[str, Any]:
+    """Tool: Search threat intelligence database for relevant context."""
+    try:
+        rag = get_threat_intel_rag()
+        results = rag.query_threat_intel(query, n_results=5, source_filter=source_filter)
+        
+        return {
+            "tool": "search_threat_intel",
+            "query": query,
+            "source_filter": source_filter,
+            "result": {
+                "count": len(results),
+                "results": results
+            }
+        }
+    except Exception as e:
+        return {
+            "tool": "search_threat_intel",
+            "query": query,
+            "error": str(e)
+        }
+
+
+def search_similar_phishing_tool(url: str) -> Dict[str, Any]:
+    """Tool: Search for similar phishing URLs in threat intelligence."""
+    try:
+        rag = get_threat_intel_rag()
+        results = rag.query_threat_intel(url, n_results=5, source_filter="openphish")
+        
+        return {
+            "tool": "search_similar_phishing",
+            "url": url,
+            "result": {
+                "count": len(results),
+                "similar_urls": [r['metadata'].get('url', '') for r in results if 'url' in r['metadata']],
+                "results": results
+            }
+        }
+    except Exception as e:
+        return {
+            "tool": "search_similar_phishing",
+            "url": url,
+            "error": str(e)
+        }
+
+
+def get_attack_techniques_tool(attack_type: str = None) -> Dict[str, Any]:
+    """Tool: Get MITRE ATT&CK techniques relevant to the analysis."""
+    try:
+        rag = get_threat_intel_rag()
+        
+        if attack_type:
+            query = f"phishing {attack_type}"
+        else:
+            query = "phishing attack techniques"
+        
+        results = rag.query_threat_intel(query, n_results=5, source_filter="mitre_attack")
+        
+        return {
+            "tool": "get_attack_techniques",
+            "attack_type": attack_type,
+            "result": {
+                "count": len(results),
+                "techniques": results
+            }
+        }
+    except Exception as e:
+        return {
+            "tool": "get_attack_techniques",
+            "attack_type": attack_type,
+            "error": str(e)
+        }
+
+
+def search_incident_writeups_tool(query: str) -> Dict[str, Any]:
+    """Tool: Search incident writeups for similar attack patterns."""
+    try:
+        rag = get_threat_intel_rag()
+        results = rag.query_threat_intel(query, n_results=3, source_filter="incident_writeup")
+        
+        return {
+            "tool": "search_incident_writeups",
+            "query": query,
+            "result": {
+                "count": len(results),
+                "incidents": results
+            }
+        }
+    except Exception as e:
+        return {
+            "tool": "search_incident_writeups",
+            "query": query,
+            "error": str(e)
+        }
+
+
 # Tool registry
 AVAILABLE_TOOLS = {
     "whois_lookup": whois_lookup_tool,
@@ -121,4 +218,8 @@ AVAILABLE_TOOLS = {
     "escalate_risk": escalate_risk_tool,
     "block_url": block_url_tool,
     "allow_url": allow_url_tool,
+    "search_threat_intel": search_threat_intel_tool,
+    "search_similar_phishing": search_similar_phishing_tool,
+    "get_attack_techniques": get_attack_techniques_tool,
+    "search_incident_writeups": search_incident_writeups_tool,
 }

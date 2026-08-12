@@ -22,6 +22,8 @@ import dns.resolver
 import requests
 import whois
 
+from security.ssrf_protection import check_hostname_for_ssrf
+
 
 def extract_domain(url: str) -> str:
     """Pull the bare domain (e.g. 'example.com') out of a full URL."""
@@ -57,7 +59,23 @@ def get_whois_info(domain: str) -> dict:
     Cached in-memory (per process) since WHOIS lookups are slow (~1-3s) and
     rate-limited by registrars. For multi-process deployments, swap lru_cache
     for a Redis cache with a TTL (e.g. 24h).
+    
+    SSRF Protection: Checks domain for internal IPs before WHOIS lookup.
     """
+    # SSRF protection: Check domain for internal IPs
+    is_safe, error = check_hostname_for_ssrf(domain)
+    if not is_safe:
+        # Block WHOIS lookup for internal IPs to prevent SSRF
+        return {
+            "domain_age_days": None,
+            "creation_year": None,
+            "creation_date": None,
+            "registrar": None,
+            "whois_available": False,
+            "ssrf_blocked": True,
+            "ssrf_reason": error
+        }
+    
     try:
         w = whois.whois(domain)
         created = _first_date(w.creation_date)
@@ -95,7 +113,15 @@ def get_whois_info(domain: str) -> dict:
 @lru_cache(maxsize=512)
 def has_mx_record(domain: str) -> bool:
     """Checks whether the domain has a valid MX (mail exchange) DNS record.
-    Phishing domains registered minutes ago very often have no mail setup."""
+    Phishing domains registered minutes ago very often have no mail setup.
+    
+    SSRF Protection: Checks domain for internal IPs before DNS lookup.
+    """
+    # SSRF protection: Check domain for internal IPs
+    is_safe, _ = check_hostname_for_ssrf(domain)
+    if not is_safe:
+        return False  # Block DNS lookup for internal IPs
+    
     try:
         answers = dns.resolver.resolve(domain, "MX", lifetime=5)
         return len(answers) > 0
@@ -105,7 +131,15 @@ def has_mx_record(domain: str) -> bool:
 
 @lru_cache(maxsize=512)
 def resolves_dns(domain: str) -> bool:
-    """Checks whether the domain resolves to an IP at all (A record)."""
+    """Checks whether the domain resolves to an IP at all (A record).
+    
+    SSRF Protection: Checks domain for internal IPs before DNS lookup.
+    """
+    # SSRF protection: Check domain for internal IPs
+    is_safe, _ = check_hostname_for_ssrf(domain)
+    if not is_safe:
+        return False  # Block DNS lookup for internal IPs
+    
     try:
         answers = dns.resolver.resolve(domain, "A", lifetime=5)
         return len(answers) > 0
@@ -115,7 +149,15 @@ def resolves_dns(domain: str) -> bool:
 
 @lru_cache(maxsize=512)
 def has_ns_record(domain: str) -> bool:
-    """Checks whether the domain has NS (nameserver) DNS records."""
+    """Checks whether the domain has NS (nameserver) DNS records.
+    
+    SSRF Protection: Checks domain for internal IPs before DNS lookup.
+    """
+    # SSRF protection: Check domain for internal IPs
+    is_safe, _ = check_hostname_for_ssrf(domain)
+    if not is_safe:
+        return False  # Block DNS lookup for internal IPs
+    
     try:
         answers = dns.resolver.resolve(domain, "NS", lifetime=5)
         return len(answers) > 0
@@ -127,7 +169,15 @@ def has_ns_record(domain: str) -> bool:
 def has_txt_record(domain: str) -> bool:
     """Checks whether the domain has TXT DNS records (e.g. SPF/domain
     verification records — legitimate businesses very often have these,
-    freshly-registered phishing domains often don't)."""
+    freshly-registered phishing domains often don't).
+    
+    SSRF Protection: Checks domain for internal IPs before DNS lookup.
+    """
+    # SSRF protection: Check domain for internal IPs
+    is_safe, _ = check_hostname_for_ssrf(domain)
+    if not is_safe:
+        return False  # Block DNS lookup for internal IPs
+    
     try:
         answers = dns.resolver.resolve(domain, "TXT", lifetime=5)
         return len(answers) > 0
@@ -140,11 +190,19 @@ def has_valid_https(url: str) -> bool:
     """Checks whether the URL has a valid HTTPS certificate by attempting
     a TLS handshake. This is different from just checking the scheme —
     it validates that the certificate is actually trusted and valid.
-    Phishing sites often use self-signed or expired certificates."""
+    Phishing sites often use self-signed or expired certificates.
+    
+    SSRF Protection: Checks hostname for internal IPs before HTTPS check.
+    """
     try:
         parsed = urlparse(url if "://" in url else f"https://{url}")
         hostname = parsed.hostname or parsed.netloc or parsed.path
         hostname = hostname.split(":")[0]
+        
+        # SSRF protection: Check hostname for internal IPs
+        is_safe, _ = check_hostname_for_ssrf(hostname)
+        if not is_safe:
+            return False  # Block HTTPS check for internal IPs
         
         # Try to connect with SSL verification
         response = requests.get(

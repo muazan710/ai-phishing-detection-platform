@@ -8,8 +8,12 @@ Evaluates RAG quality using Ragas framework:
 """
 
 import os
+import sys
 from typing import List, Dict
 import structlog
+
+# Add parent directory to path
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 try:
     from ragas import evaluate
@@ -20,7 +24,8 @@ except ImportError:
     RAGAS_AVAILABLE = False
     print("[rag_evaluation] Ragas not installed. Install with: pip install ragas datasets")
 
-from services.rag_service import get_rag_instance
+from services.threat_intel_rag import get_threat_intel_rag, initialize_threat_intel_db
+from services.langgraph_agent import analyze_url_with_langgraph
 
 logger = structlog.get_logger()
 
@@ -29,7 +34,7 @@ class RAGEvaluator:
     """Evaluate RAG system quality."""
     
     def __init__(self):
-        self.rag = get_rag_instance()
+        self.rag = get_threat_intel_rag()
     
     def create_evaluation_dataset(self) -> Dict:
         """Create a dataset for RAG evaluation."""
@@ -37,62 +42,79 @@ class RAGEvaluator:
         test_cases = [
             {
                 "question": "Is paypal-secure-login.com a phishing site?",
-                "url": "https://paypal-secure-login.com",
+                "url": "http://paypal-secure-login.com/verify",
                 "ground_truth": "Yes, this is a known phishing pattern targeting PayPal users with fake login pages.",
-                "contexts": ["Phishing URL detected: paypal-secure-login.com. This URL was flagged by OpenPhish as a known phishing site."],
             },
             {
                 "question": "What are common phishing techniques?",
-                "url": "https://example.com",
+                "url": "http://example.com/login",
                 "ground_truth": "Common techniques include spearphishing links, credential harvesting, and fake login pages.",
-                "contexts": ["Phishing (T1566): Adversaries may send phishing messages to gain access to victim systems.", "Spearphishing Link (T1566.002): Adversaries may send spearphishing emails with a malicious link."],
             },
             {
                 "question": "Is this URL safe?",
-                "url": "https://www.google.com",
+                "url": "http://www.google.com",
                 "ground_truth": "Yes, this is a legitimate Google domain.",
-                "contexts": [],
             },
             {
                 "question": "What indicates a phishing URL?",
-                "url": "https://amazon-update-account.com",
+                "url": "http://amazon-update-account.com",
                 "ground_truth": "Indicators include brand impersonation, urgent language, and fake login pages.",
-                "contexts": ["Phishing URL detected: amazon-update-account.com. This URL was flagged by OpenPhish as a known phishing site."],
             },
             {
                 "question": "How do attackers use phishing?",
-                "url": "https://example.com",
+                "url": "http://example.com",
                 "ground_truth": "Attackers use phishing to steal credentials, deliver malware, and gain initial access.",
-                "contexts": ["Phishing (T1566): Adversaries may send phishing messages to gain access to victim systems.", "Phishing for Information (T1598): Adversaries may send phishing messages to elicit sensitive information from victims."],
             },
         ]
         
         return test_cases
     
     def generate_rag_answers(self, test_cases: List[Dict]) -> List[Dict]:
-        """Generate RAG answers for test cases."""
+        """Generate RAG answers for test cases using the LangGraph agent."""
         results = []
         
         for case in test_cases:
             try:
-                # Retrieve context
-                contexts = self.rag.retrieve_relevant_context(case["question"], n_results=3)
-                context_texts = [ctx["text"] for ctx in contexts]
+                # Use LangGraph agent to generate explanation
+                agent_result = analyze_url_with_langgraph(case["url"])
                 
-                # Generate explanation
-                ml_features = {"top_features": ["domain_age", "has_https", "url_length"]}
-                base_explanation = f"Model prediction: phishing. Features: {ml_features['top_features']}"
+                # Extract threat intel contexts
+                tool_results = agent_result.get("tool_results", {})
+                contexts = []
                 
-                rag_explanation = self.rag.generate_rag_explanation(
-                    case["url"],
-                    ml_features,
-                    base_explanation
-                )
+                # Add similar phishing URLs as context
+                if "search_similar_phishing" in tool_results:
+                    phishing_result = tool_results["search_similar_phishing"].get("result", {})
+                    if phishing_result.get("count", 0) > 0:
+                        similar_urls = phishing_result.get("similar_urls", [])
+                        contexts.extend([f"Similar phishing URL: {url}" for url in similar_urls[:3]])
+                
+                # Add attack techniques as context
+                if "get_attack_techniques" in tool_results:
+                    tech_result = tool_results["get_attack_techniques"].get("result", {})
+                    if tech_result.get("count", 0) > 0:
+                        techniques = tech_result.get("techniques", [])
+                        for tech in techniques[:2]:
+                            tech_name = tech.get("metadata", {}).get("name", "")
+                            tech_desc = tech.get("document", "")
+                            contexts.append(f"MITRE ATT&CK: {tech_name} - {tech_desc[:100]}")
+                
+                # Add incident writeups as context
+                if "search_incident_writeups" in tool_results:
+                    incident_result = tool_results["search_incident_writeups"].get("result", {})
+                    if incident_result.get("count", 0) > 0:
+                        incidents = incident_result.get("incidents", [])
+                        for incident in incidents[:2]:
+                            title = incident.get("metadata", {}).get("title", "")
+                            contexts.append(f"Incident: {title}")
+                
+                # Use agent reasoning as the answer
+                answer = agent_result.get("reasoning", "No reasoning available")
                 
                 results.append({
                     "question": case["question"],
-                    "answer": rag_explanation,
-                    "contexts": context_texts if context_texts else ["No relevant context found"],
+                    "answer": answer,
+                    "contexts": contexts if contexts else ["No relevant context found"],
                     "ground_truth": case["ground_truth"],
                 })
                 
@@ -141,6 +163,9 @@ class RAGEvaluator:
         """Run full RAG evaluation."""
         logger.info("starting_rag_evaluation")
         
+        # Initialize threat intel database
+        initialize_threat_intel_db()
+        
         # Create test dataset
         test_cases = self.create_evaluation_dataset()
         logger.info("test_dataset_created", count=len(test_cases))
@@ -178,7 +203,12 @@ class RAGEvaluator:
             if hasattr(metric_value, '__float__'):
                 report += f"| {metric_name} | {float(metric_value):.4f} |\n"
         
-        report += "\n## Before vs After Comparison\n\n"
+        report += "\n## Metric Interpretation\n\n"
+        report += "- **Faithfulness**: How well the answer adheres to retrieved context (0-1, higher is better)\n"
+        report += "- **Context Relevance**: How relevant the retrieved context is to the question (0-1, higher is better)\n"
+        report += "- **Answer Relevance**: How relevant the answer is to the question (0-1, higher is better)\n\n"
+        
+        report += "## Before vs After Comparison\n\n"
         report += "### Before (Generic LLM Narration)\n"
         report += "- No context from threat intelligence\n"
         report += "- Generic explanations based only on model features\n"
@@ -196,9 +226,12 @@ class RAGEvaluator:
         for i, result in enumerate(evaluation_result["results"][:3]):
             report += f"### Example {i+1}\n\n"
             report += f"**Question:** {result['question']}\n\n"
-            report += f"**RAG Answer:** {result['answer'][:200]}...\n\n"
+            report += f"**RAG Answer:** {result['answer'][:300]}...\n\n"
             report += f"**Ground Truth:** {result['ground_truth']}\n\n"
-            report += "---\n\n"
+            report += f"**Contexts Used:** {len(result['contexts'])}\n"
+            for ctx in result['contexts'][:2]:
+                report += f"  - {ctx[:100]}...\n"
+            report += "\n---\n\n"
         
         return report
 

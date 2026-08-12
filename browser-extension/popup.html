@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Security Intelligence</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      width: 400px;
+      min-height: 500px;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: #333;
+    }
+    
+    .header {
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(10px);
+      padding: 16px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    
+    .header h1 {
+      font-size: 18px;
+      font-weight: 600;
+      color: white;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    
+    .header h1::before {
+      content: '🛡️';
+    }
+    
+    .content {
+      padding: 16px;
+      background: white;
+      min-height: 400px;
+    }
+    
+    .api-key-section {
+      background: #f5f5f5;
+      padding: 12px;
+      border-radius: 8px;
+      margin-bottom: 16px;
+    }
+    
+    .api-key-section label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 8px;
+      color: #666;
+    }
+    
+    .api-key-section input {
+      width: 100%;
+      padding: 8px 12px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      font-size: 12px;
+      margin-bottom: 8px;
+    }
+    
+    .api-key-section button {
+      width: 100%;
+      padding: 8px;
+      background: #667eea;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    
+    .api-key-section button:hover {
+      background: #5568d3;
+    }
+    
+    .url-section {
+      margin-bottom: 16px;
+    }
+    
+    .url-section label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 8px;
+      color: #666;
+    }
+    
+    .url-section .url-display {
+      background: #f5f5f5;
+      padding: 12px;
+      border-radius: 4px;
+      font-size: 11px;
+      word-break: break-all;
+      font-family: monospace;
+      max-height: 60px;
+      overflow-y: auto;
+    }
+    
+    .analyze-button {
+      width: 100%;
+      padding: 12px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-bottom: 16px;
+    }
+    
+    .analyze-button:hover {
+      opacity: 0.9;
+    }
+    
+    .analyze-button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    
+    .result-section {
+      display: none;
+    }
+    
+    .result-section.active {
+      display: block;
+    }
+    
+    .risk-badge {
+      display: inline-block;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 16px;
+    }
+    
+    .risk-badge.safe {
+      background: #4CAF50;
+      color: white;
+    }
+    
+    .risk-badge.low_risk {
+      background: #FFC107;
+      color: #333;
+    }
+    
+    .risk-badge.suspicious {
+      background: #FF9800;
+      color: white;
+    }
+    
+    .risk-badge.high_risk {
+      background: #F44336;
+      color: white;
+    }
+    
+    .confidence-bar {
+      margin-bottom: 16px;
+    }
+    
+    .confidence-bar label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 8px;
+      color: #666;
+    }
+    
+    .confidence-bar .bar {
+      height: 8px;
+      background: #e0e0e0;
+      border-radius: 4px;
+      overflow: hidden;
+    }
+    
+    .confidence-bar .fill {
+      height: 100%;
+      background: linear-gradient(90deg, #4CAF50, #8BC34A);
+      transition: width 0.3s ease;
+    }
+    
+    .confidence-bar .percentage {
+      font-size: 12px;
+      color: #666;
+      margin-top: 4px;
+    }
+    
+    .section-title {
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 12px;
+      color: #333;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    
+    .section-title::before {
+      content: '📊';
+    }
+    
+    .explanation-box {
+      background: #f5f5f5;
+      padding: 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      line-height: 1.5;
+      margin-bottom: 16px;
+      max-height: 150px;
+      overflow-y: auto;
+    }
+    
+    .threat-intel-section {
+      background: #e3f2fd;
+      padding: 12px;
+      border-radius: 8px;
+      margin-bottom: 16px;
+    }
+    
+    .threat-intel-section .section-title::before {
+      content: '🔍';
+    }
+    
+    .threat-intel-item {
+      background: white;
+      padding: 8px;
+      border-radius: 4px;
+      margin-bottom: 8px;
+      font-size: 11px;
+    }
+    
+    .threat-intel-item:last-child {
+      margin-bottom: 0;
+    }
+    
+    .threat-intel-item .label {
+      font-weight: 600;
+      color: #1976D2;
+      margin-bottom: 4px;
+    }
+    
+    .threat-intel-item .value {
+      color: #666;
+    }
+    
+    .shap-section {
+      background: #fff3e0;
+      padding: 12px;
+      border-radius: 8px;
+      margin-bottom: 16px;
+    }
+    
+    .shap-section .section-title::before {
+      content: '📈';
+    }
+    
+    .shap-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 0;
+      border-bottom: 1px solid #e0e0e0;
+      font-size: 11px;
+    }
+    
+    .shap-item:last-child {
+      border-bottom: none;
+    }
+    
+    .shap-item .feature {
+      color: #666;
+    }
+    
+    .shap-item .value {
+      font-weight: 600;
+      color: #333;
+    }
+    
+    .loading {
+      text-align: center;
+      padding: 40px 20px;
+      color: #666;
+    }
+    
+    .loading::before {
+      content: '⏳';
+      display: block;
+      font-size: 32px;
+      margin-bottom: 12px;
+    }
+    
+    .error {
+      background: #ffebee;
+      padding: 12px;
+      border-radius: 8px;
+      color: #c62828;
+      font-size: 12px;
+      margin-bottom: 16px;
+    }
+    
+    .error::before {
+      content: '❌ ';
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>AI Security Intelligence</h1>
+  </div>
+  
+  <div class="content">
+    <div class="api-key-section">
+      <label>API Key (Optional)</label>
+      <input type="password" id="apiKey" placeholder="Enter your API key for authenticated access">
+      <button id="saveApiKey">Save API Key</button>
+    </div>
+    
+    <div class="url-section">
+      <label>Current URL</label>
+      <div class="url-display" id="currentUrl">Loading...</div>
+    </div>
+    
+    <button class="analyze-button" id="analyzeButton">Analyze URL</button>
+    
+    <div class="loading" id="loading" style="display: none;">
+      Analyzing URL...
+    </div>
+    
+    <div class="error" id="error" style="display: none;"></div>
+    
+    <div class="result-section" id="resultSection">
+      <div class="risk-badge" id="riskBadge">SAFE</div>
+      
+      <div class="confidence-bar">
+        <label>Confidence Score</label>
+        <div class="bar">
+          <div class="fill" id="confidenceFill" style="width: 0%"></div>
+        </div>
+        <div class="percentage" id="confidencePercentage">0%</div>
+      </div>
+      
+      <div class="section-title">AI Analysis</div>
+      <div class="explanation-box" id="explanation">
+        Loading analysis...
+      </div>
+      
+      <div class="threat-intel-section" id="threatIntelSection" style="display: none;">
+        <div class="section-title">Threat Intelligence</div>
+        <div id="threatIntelContent"></div>
+      </div>
+      
+      <div class="shap-section">
+        <div class="section-title">Feature Importance</div>
+        <div id="shapContent"></div>
+      </div>
+    </div>
+  </div>
+  
+  <script src="popup.js"></script>
+</body>
+</html>

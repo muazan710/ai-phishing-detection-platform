@@ -1,4 +1,5 @@
 from pathlib import Path
+import os
 
 from dotenv import load_dotenv
 from fastapi import FastAPI, Request
@@ -69,12 +70,16 @@ app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 
 # The dashboard is a separate static page during development.  Allow it to
 # call this API whether it is opened from FastAPI itself or a local web server.
+# Production CORS configuration - restrict origins in production
+ALLOWED_ORIGINS = os.getenv("ALLOWED_ORIGINS", "http://localhost:8000,http://127.0.0.1:8000,http://127.0.0.1:5501,http://localhost:5501").split(",")
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],  # Allow all origins for development
-    allow_credentials=False,
+    allow_origins=ALLOWED_ORIGINS,
+    allow_credentials=True,
     allow_methods=["GET", "POST", "OPTIONS", "PUT", "DELETE"],
     allow_headers=["*"],
+    expose_headers=["X-RateLimit-Limit", "X-RateLimit-Remaining", "X-RateLimit-Reset"],
 )
 
 app.include_router(health_router)
@@ -132,3 +137,7 @@ if FRONTEND_DIR.is_dir():
     images_dir = FRONTEND_DIR / "images"
     if images_dir.is_dir():
         app.mount("/images", StaticFiles(directory=images_dir), name="images")
+    
+    shared_dir = FRONTEND_DIR / "shared"
+    if shared_dir.is_dir():
+        app.mount("/shared", StaticFiles(directory=shared_dir), name="shared")

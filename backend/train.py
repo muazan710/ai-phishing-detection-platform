@@ -22,6 +22,7 @@ import mlflow.sklearn
 import numpy as np
 import optuna
 import pandas as pd
+import scipy.stats
 from sklearn.calibration import calibration_curve, CalibratedClassifierCV
 from sklearn.ensemble import RandomForestClassifier, ExtraTreesClassifier
 from sklearn.ensemble import HistGradientBoostingClassifier
@@ -69,11 +70,20 @@ def extract_features_batch(df: pd.DataFrame, feature_order: list) -> np.ndarray:
 
 
 def calculate_confidence_interval(scores: list, confidence: float = 0.95) -> tuple:
-    """Calculate confidence interval for a list of scores."""
+    """Calculate confidence interval for a list of scores using t-distribution.
+    
+    Uses t-distribution instead of normal approximation for small sample sizes,
+    which is more accurate for k-fold CV where k is typically 5-10.
+    """
+    scores = np.array(scores)
     n = len(scores)
     mean = np.mean(scores)
-    std_err = np.std(scores) / np.sqrt(n)
-    margin = std_err * 1.96  # 95% CI
+    std_err = scipy.stats.sem(scores)  # Standard error of the mean
+    
+    # Use t-distribution for small samples
+    t_critical = scipy.stats.t.ppf((1 + confidence) / 2, df=n-1)
+    margin = std_err * t_critical
+    
     return mean, mean - margin, mean + margin
 
 
@@ -111,40 +121,50 @@ def plot_calibration_curve(y_true, y_proba, model_name: str, save_path: str):
     return save_path
 
 
-def stratified_kfold_cv(X, y, model, n_splits: int = 5) -> dict:
-    """Perform stratified k-fold cross-validation with confidence intervals."""
+def stratified_kfold_cv(X, y, model, n_splits: int = 10) -> dict:
+    """Perform stratified k-fold cross-validation with confidence intervals.
+    
+    Uses 10-fold CV by default for more reliable confidence intervals.
+    Evaluates all metrics with proper confidence intervals using t-distribution.
+    """
+    from sklearn.model_selection import cross_validate
+    from sklearn.metrics import make_scorer
+    
     skf = StratifiedKFold(n_splits=n_splits, shuffle=True, random_state=42)
     
-    metrics_list = {
-        'accuracy': [],
-        'precision': [],
-        'recall': [],
-        'f1': [],
-        'roc_auc': [],
+    # Define all metrics to evaluate
+    scoring = {
+        'accuracy': make_scorer(accuracy_score),
+        'precision': make_scorer(precision_score),
+        'recall': make_scorer(recall_score),
+        'f1': make_scorer(f1_score),
+        'roc_auc': make_scorer(roc_auc_score, needs_proba=True),
+        'brier_score': make_scorer(brier_score_loss, needs_proba=True),
     }
     
-    for fold, (train_idx, val_idx) in enumerate(skf.split(X, y)):
-        X_train, X_val = X[train_idx], X[val_idx]
-        y_train, y_val = y[train_idx], y[val_idx]
-        
-        model.fit(X_train, y_train)
-        metrics = evaluate_model(model, X_val, y_val)
-        
-        for key in metrics_list:
-            metrics_list[key].append(metrics[key])
-        
-        print(f"Fold {fold + 1}: Accuracy={metrics['accuracy']:.4f}, F1={metrics['f1']:.4f}")
+    # Perform cross-validation
+    cv_results = cross_validate(
+        model, X, y,
+        cv=skf,
+        scoring=scoring,
+        return_train_score=False,
+        n_jobs=-1
+    )
     
-    # Calculate confidence intervals
+    # Calculate confidence intervals for each metric
     results = {}
-    for key, values in metrics_list.items():
-        mean, lower, upper = calculate_confidence_interval(values)
-        results[key] = {
+    for metric in scoring.keys():
+        test_scores = cv_results[f'test_{metric}']
+        mean, lower, upper = calculate_confidence_interval(test_scores)
+        results[metric] = {
             'mean': mean,
             'ci_lower': lower,
             'ci_upper': upper,
-            'values': values
+            'std': np.std(test_scores),
+            'fold_scores': test_scores.tolist()
         }
+        
+        print(f"{metric}: {mean:.4f} ± {np.std(test_scores):.4f} (95% CI: [{lower:.4f}, {upper:.4f}])")
     
     return results
 
@@ -227,31 +247,70 @@ def main():
     X = extract_features_batch(df, feature_order)
     y = df['label'].values
     
-    # Split data
-    X_train, X_test, y_train, y_test = train_test_split(
-        X, y, test_size=0.2, stratify=y, random_state=42
-    )
-    X_train, X_val, y_train, y_val = train_test_split(
-        X_train, y_train, test_size=0.2, stratify=y_train, random_state=42
+    print(f"Total samples: {len(X)}")
+    print(f"Label distribution: {np.bincount(y)}")
+    
+    # For production-grade pipeline, use stratified k-fold CV on full dataset
+    # Hold out a small test set only for final unbiased evaluation
+    X_train_full, X_test, y_train_full, y_test = train_test_split(
+        X, y, test_size=0.15, stratify=y, random_state=42
     )
     
-    print(f"Train: {len(X_train)}, Val: {len(X_val)}, Test: {len(X_test)}")
+    print(f"Train+CV: {len(X_train_full)}, Hold-out Test: {len(X_test)}")
     
-    # Start MLflow run
-    with mlflow.start_run():
+    # Start MLflow run with enhanced tracking
+    with mlflow.start_run() as run:
+        # Log run tags for organization
+        mlflow.set_tags({
+            'project': 'phishing-detection',
+            'stage': 'training',
+            'model_family': args.model,
+            'framework': 'sklearn',
+            'calibration': 'auto'
+        })
+        
+        # Log training parameters
         mlflow.log_params({
             'model_type': args.model,
             'n_trials': args.n_trials,
             'n_splits': args.n_splits,
-            'train_size': len(X_train),
-            'val_size': len(X_val),
+            'train_cv_size': len(X_train_full),
             'test_size': len(X_test),
+            'dataset_path': args.dataset,
+            'sklearn_version': '1.9.0',
+            'random_state': 42
         })
         
-        # Hyperparameter tuning
+        # Log dataset info
+        mlflow.log_params({
+            'total_samples': len(X),
+            'phishing_samples': int(np.sum(y)),
+            'legitimate_samples': int(len(y) - np.sum(y)),
+            'feature_count': len(feature_order)
+        })
+        
+        # Log system info
+        mlflow.log_params({
+            'python_version': '3.9+',
+            'mlflow_version': '2.x'
+        })
+        
+        # Set run description
+        mlflow.set_tag(
+            'mlflow.note.content',
+            f"Training {args.model} with {args.n_trials} Optuna trials and {args.n_splits}-fold stratified CV. "
+            f"Dataset: {args.dataset}. "
+            f"Auto-calibration enabled if Brier score > 0.2."
+        )
+        
+        # Hyperparameter tuning using a small validation split from training data
         print("\n=== Hyperparameter Tuning with Optuna ===")
+        X_tune, X_val, y_tune, y_val = train_test_split(
+            X_train_full, y_train_full, test_size=0.2, stratify=y_train_full, random_state=42
+        )
+        
         best_params, best_score = hyperparameter_tuning(
-            X_train, y_train, X_val, y_val, args.model, args.n_trials
+            X_tune, y_tune, X_val, y_val, args.model, args.n_trials
         )
         print(f"Best params: {best_params}")
         print(f"Best F1: {best_score:.4f}")
@@ -259,7 +318,7 @@ def main():
         mlflow.log_params(best_params)
         mlflow.log_metric('best_val_f1', best_score)
         
-        # Train final model with best params
+        # Train final model with best params on full training+CV data
         print("\n=== Training Final Model ===")
         if args.model == 'random_forest':
             model = RandomForestClassifier(**best_params, random_state=42, n_jobs=-1)
@@ -270,26 +329,27 @@ def main():
         elif args.model == 'logistic_regression':
             model = LogisticRegression(**best_params, random_state=42, max_iter=1000)
         
-        model.fit(X_train, y_train)
+        model.fit(X_train_full, y_train_full)
         
-        # Stratified k-fold CV
+        # Stratified k-fold CV on full training data
         print("\n=== Stratified K-Fold Cross-Validation ===")
-        cv_results = stratified_kfold_cv(X_train, y_train, model, args.n_splits)
+        cv_results = stratified_kfold_cv(X_train_full, y_train_full, model, args.n_splits)
         
         for metric, results in cv_results.items():
-            print(f"{metric}: {results['mean']:.4f} (95% CI: {results['ci_lower']:.4f} - {results['ci_upper']:.4f})")
+            print(f"{metric}: {results['mean']:.4f} ± {results['std']:.4f} (95% CI: [{results['ci_lower']:.4f}, {results['ci_upper']:.4f}])")
             mlflow.log_metric(f'cv_{metric}_mean', results['mean'])
+            mlflow.log_metric(f'cv_{metric}_std', results['std'])
             mlflow.log_metric(f'cv_{metric}_ci_lower', results['ci_lower'])
             mlflow.log_metric(f'cv_{metric}_ci_upper', results['ci_upper'])
         
-        # Test set evaluation
-        print("\n=== Test Set Evaluation ===")
+        # Hold-out test set evaluation (unbiased final estimate)
+        print("\n=== Hold-out Test Set Evaluation ===")
         test_metrics = evaluate_model(model, X_test, y_test)
         for metric, value in test_metrics.items():
             print(f"{metric}: {value:.4f}")
             mlflow.log_metric(f'test_{metric}', value)
         
-        # Calibration check
+        # Calibration check on test set
         print("\n=== Calibration Check ===")
         y_test_proba = model.predict_proba(X_test)[:, 1]
         calibration_plot_path = f"calibration_{args.model}_{datetime.now().strftime('%Y%m%d_%H%M%S')}.png"
@@ -314,14 +374,63 @@ def main():
             # Use calibrated model
             model = calibrated_model
         
-        # Save model
-        model_path = f"../model/{args.model}_tuned.joblib"
+        # Save model with CV metrics in metadata
+        model_path = f"../model/final_model.joblib"
         import joblib
         joblib.dump(model, model_path)
-        mlflow.log_artifact(model_path)
         
-        print(f"\nModel saved to {model_path}")
+        # Save model metadata with CV confidence intervals
+        metadata = {
+            'model_type': args.model,
+            'model_params': best_params,
+            'sklearn_version': '1.9.0',
+            'training_date': datetime.now().isoformat(),
+            'features': feature_order,
+            'n_features': len(feature_order),
+            'target_column': 'label',
+            'cv_metrics': {
+                metric: {
+                    'mean': results['mean'],
+                    'std': results['std'],
+                    'ci_95_lower': results['ci_lower'],
+                    'ci_95_upper': results['ci_upper'],
+                }
+                for metric, results in cv_results.items()
+            },
+            'cv_config': {
+                'n_splits': args.n_splits,
+                'stratified': True,
+                'shuffle': True,
+                'random_state': 42
+            },
+            'test_metrics': test_metrics,
+            'train_samples': len(X_train_full),
+            'test_samples': len(X_test),
+        }
+        
+        metadata_path = f"../model/model_metadata.json"
+        with open(metadata_path, 'w') as f:
+            json.dump(metadata, f, indent=2)
+        
+        mlflow.log_artifact(model_path)
+        mlflow.log_artifact(metadata_path)
+        
+        # Log model with MLflow's model registry
+        mlflow.sklearn.log_model(
+            model,
+            "model",
+            registered_model_name=f"phishing-detector-{args.model}",
+            signature=None,
+            input_example=X_train_full[:1]
+        )
+        
+        # Log run ID for reference
+        print(f"\nMLflow Run ID: {run.info.run_id}")
+        print(f"MLflow Tracking URI: {MLFLOW_TRACKING_URI}")
+        print(f"Model saved to {model_path}")
+        print(f"Metadata saved to {metadata_path}")
         print("Training pipeline complete!")
+        print("\nView experiments with: mlflow ui")
 
 
 if __name__ == '__main__':

@@ -1,0 +1,21 @@
+{
+  "best_trial": 18,
+  "best_value": 0.9956767175718017,
+  "best_params": {
+    "n_estimators": 120,
+    "max_depth": 19,
+    "min_samples_split": 2,
+    "min_samples_leaf": 1,
+    "max_features": "log2"
+  },
+  "n_trials": 30,
+  "optimization_time_seconds": 35.900928258895874,
+  "comparison": {
+    "optuna_accuracy": 0.9689,
+    "optuna_roc_auc": 0.9956767175718017,
+    "current_accuracy": 0.9854,
+    "current_roc_auc": 0.9988046227387525,
+    "accuracy_improvement": -0.01650000000000007,
+    "roc_auc_improvement": -0.0031279051669508284
+  }
+}

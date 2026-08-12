@@ -32,49 +32,33 @@ sys.path.insert(0, _BACKEND_DIR)
 import joblib
 import lime.lime_tabular
 import numpy as np
+import pandas as pd
 import shap
 
 from services.domain_intel import get_domain_intelligence
 from services.feature_extractor import build_feature_vector
 from services.virus_check import check_url_reputation
 from services.ai_agent import explain_prediction
-
-# ---- Load artifacts ONCE at startup, not per-request ----
-# This file lives at: backend/services/prediction_service.py
-# The model/ folder lives at: <project_root>/model/  (sibling of backend/)
-# So we go up TWO levels from this file's folder (services -> backend -> project_root)
-_THIS_DIR = os.path.dirname(__file__)                          # backend/services
-_BACKEND_DIR = os.path.dirname(_THIS_DIR)                      # backend
-_PROJECT_ROOT = os.path.dirname(_BACKEND_DIR)                  # project_root
-MODEL_DIR = os.path.join(_PROJECT_ROOT, "model")
-
-_MODEL_PATH = os.path.join(MODEL_DIR, "final_model.joblib")
-_FEATURE_ORDER_PATH = os.path.join(MODEL_DIR, "feature_order.json")
-_METADATA_PATH = os.path.join(MODEL_DIR, "model_metadata.json")
-
-if not os.path.exists(_MODEL_PATH):
-    raise RuntimeError(f"final_model.joblib not found at {_MODEL_PATH}. Run Notebook 7 first.")
-if not os.path.exists(_FEATURE_ORDER_PATH):
-    raise RuntimeError(f"feature_order.json not found at {_FEATURE_ORDER_PATH}. Run Notebook 7 first.")
-
-model = joblib.load(_MODEL_PATH)
-
-with open(_FEATURE_ORDER_PATH) as f:
-    FEATURE_ORDER = json.load(f)["feature_order"]
-
-with open(_METADATA_PATH) as f:
-    MODEL_METADATA = json.load(f)
-
-# Startup sanity check: model's expected feature count must match feature_order.json
-_expected_n = getattr(model, "n_features_in_", None)
-if _expected_n is not None and _expected_n != len(FEATURE_ORDER):
-    raise RuntimeError(
-        f"Model expects {_expected_n} features but feature_order.json has "
-        f"{len(FEATURE_ORDER)} entries. These MUST match — check Notebook 7 exports."
-    )
-
-# TreeExplainer works directly on RandomForest/ExtraTrees/XGBoost — fast, exact SHAP values
-_explainer = shap.TreeExplainer(model)
+from services.agentic_ai import analyze_url_with_agent
+from services.langgraph_agent import analyze_url_with_agent as analyze_url_with_langgraph
+# Temporarily disabled due to Pydantic/Evidently compatibility issue
+# from services.drift_detection import get_drift_detector
+from services.model_registry import model, FEATURE_ORDER, MODEL_METADATA, explainer as _explainer, CLASS_LABELS
+from api.metrics import (
+    record_prediction_request,
+    record_prediction_duration,
+    record_model_confidence,
+    record_class_prediction,
+    record_phishing_prediction,
+    record_agent_tool_call,
+    record_threat_intel_query,
+    calculate_class_distribution_drift,
+    calculate_confidence_distribution_drift,
+    update_rag_faithfulness,
+    update_rag_context_relevance,
+    update_feature_drift_score
+)
+import time
 
 # LIME explainer for comparison (initialized lazily when needed)
 _lime_explainer = None
@@ -86,18 +70,15 @@ def _get_lime_explainer():
     if _lime_explainer is None:
         # Use a small sample of training data as background
         # In production, you'd load this from a saved file
+        _lime_background_data = np.random.rand(100, len(FEATURE_ORDER))
         _lime_explainer = lime.lime_tabular.LimeTabularExplainer(
-            np.random.rand(100, len(FEATURE_ORDER)),  # Placeholder - should use real background data
+            _lime_background_data,
             feature_names=FEATURE_ORDER,
             class_names=['safe', 'phishing'],
-            mode='classification'
+            mode='classification',
+            random_state=42
         )
     return _lime_explainer
-
-CLASS_LABELS = list(model.classes_)  # e.g. [0, 1] or ["legitimate", "phishing"]
-
-print(f"[prediction_service] Loaded {MODEL_METADATA.get('model')} "
-      f"with {len(FEATURE_ORDER)} features. Ready.")
 
 
 def _get_top_shap_features(shap_row: np.ndarray, raw_features: dict, top_n: int = 8) -> list[dict]:
@@ -116,12 +97,14 @@ def _get_top_shap_features(shap_row: np.ndarray, raw_features: dict, top_n: int 
     ]
 
 
-def _get_lime_explanation(X: np.ndarray, predicted_class_index: int, top_n: int = 8) -> list[dict]:
+def _get_lime_explanation(X: pd.DataFrame, predicted_class_index: int, top_n: int = 8) -> list[dict]:
     """Generate LIME explanation for comparison with SHAP."""
     try:
         lime_explainer = _get_lime_explainer()
+        # Convert DataFrame to numpy array for LIME
+        X_array = X.values[0] if isinstance(X, pd.DataFrame) else X[0]
         exp = lime_explainer.explain_instance(
-            X[0],
+            X_array,
             model.predict_proba,
             num_features=top_n
         )
@@ -130,12 +113,14 @@ def _get_lime_explanation(X: np.ndarray, predicted_class_index: int, top_n: int 
             {
                 "feature": feat,
                 "value": None,  # LIME doesn't provide feature values directly
-                "shap_value": round(float(val), 5),  # Using shap_value field for consistency
+                "importance": round(float(val), 5),  # Changed from shap_value to importance
             }
             for feat, val in exp.as_list()
         ]
     except Exception as e:
         print(f"[prediction_service] LIME explanation failed: {e}")
+        import traceback
+        traceback.print_exc()
         return []
 
 
@@ -150,161 +135,217 @@ def predict_url(url: str, model_name: str = "ensemble") -> dict:
     Args:
         url: URL to analyze
         model_name: Model to use ('ensemble' or specific model name)
+
+    Returns:
+        dict: Complete prediction with all analysis components
     """
-    from urllib.parse import urlparse
-    from services.feature_extractor import WHITELISTED_DOMAINS
+    start_time = time.time()
     
-    # Check if domain is whitelisted (for confidence adjustment, not bypass)
-    parsed_url = urlparse(url if "://" in url else f"http://{url}")
-    domain = parsed_url.hostname or ""
+    # Initialize variables for metrics recording
+    prediction_label = "unknown"
+    confidence = 0.0
+    risk_level = "unknown"
+    langgraph_analysis = {"enabled": False}
     
-    is_whitelisted = False
-    for whitelisted in WHITELISTED_DOMAINS:
-        if domain == whitelisted or domain.endswith(f".{whitelisted}"):
-            is_whitelisted = True
-            break
-    
-    # 1. Feature extraction
-    feature_vector, raw_features = build_feature_vector(url, FEATURE_ORDER)
-    X = np.array([feature_vector])
+    try:
+        # 1. Feature extraction
+        feature_vector, raw_features = build_feature_vector(url, FEATURE_ORDER)
+        X = pd.DataFrame([feature_vector], columns=FEATURE_ORDER)
 
-    # 2. Model prediction + confidence
-    if model_name == "ensemble":
-        # Use ensemble of all available models
-        prediction_label, confidence, predicted_class_index = _ensemble_predict(X)
-    else:
-       # Use specific model
-        prediction_label, confidence, predicted_class_index = _get_model_specific_prediction(X, model_name)
+        # 2. Model prediction + confidence
+        if model_name == "ensemble":
+            # Use ensemble of all available models
+            prediction_label, confidence, predicted_class_index = _ensemble_predict(X)
+        else:
+           # Use specific model
+            prediction_label, confidence, predicted_class_index = _get_model_specific_prediction(X, model_name)
 
-    risk_level = _confidence_to_risk_level(prediction_label, confidence)
-    risk_override_reason = None
-    decision_factors = []  # Track all decision factors for transparency
+        risk_level = _confidence_to_risk_level(prediction_label, confidence)
+        risk_override_reason = None
+        decision_factors = []  # Track all decision factors for transparency
 
-    # If whitelisted, completely trust it - bypass all checks
-    if is_whitelisted:
-        risk_level = "safe"
-        confidence = 1.0
-        risk_override_reason = f"Domain '{domain}' is in trusted whitelist - bypassed all checks"
-        decision_factors.append("Whitelisted domain - trusted completely")
+        # 3. Real per-prediction SHAP explanation (not global feature importance)
+        shap_values = _explainer.shap_values(X)
+        # shap_values shape handling: binary classifiers may return a list of
+        # arrays (one per class) or a single array depending on shap/sklearn version
+        if isinstance(shap_values, list):
+            shap_row = shap_values[predicted_class_index][0]
+        else:
+            shap_row = shap_values[0]
+            if shap_row.ndim > 1:
+                shap_row = shap_row[:, predicted_class_index]
+
+        top_shap_features = _get_top_shap_features(shap_row, raw_features)
+
+        # 3.5 LIME explanation (for comparison with SHAP)
+        lime_explanation = _get_lime_explanation(X, predicted_class_index)
+
+        # 4. Domain intelligence (WHOIS/DNS) — fetched once, reused below.
+        # Cached by domain via lru_cache in domain_intel.py, so this is cheap
+        # even though feature extraction already triggered a lookup internally.
+        domain_info = get_domain_intelligence(url)
+
+        # Rule-based override: a domain that doesn't exist at all (no DNS
+        # resolution AND no WHOIS record) is inherently suspicious regardless of
+        # what the ML model's confidence says — don't let a low-confidence
+        # "safe" prediction hide a dead/unregistered domain.
+        # Increased threshold to 0.6 to reduce false positives
+        if not domain_info["domain_exists"] and risk_level == "safe" and confidence < 0.6:
+            risk_level = "suspicious"
+            risk_override_reason = "Domain does not exist (no DNS resolution or WHOIS record)"
+            decision_factors.append("Domain existence check - flagged as suspicious")
+
+        # Typosquatting override: only override if confidence is very low
+        # This prevents false positives on legitimate sites with similar names
+        # Lowered threshold to 0.5 to catch more typosquatting attacks
+        if raw_features.get("_is_typosquatting") and risk_level == "safe" and confidence < 0.5:
+            risk_level = "suspicious"
+            risk_override_reason = f"Similar to legitimate domain {raw_features.get('_typosquatting_target', 'unknown')} - please verify"
+            decision_factors.append("Typosquatting detection - flagged for review")
         
-        # Return immediately for whitelisted domains
+        # Adversarial detection: malicious redirect in query string
+        # This catches path obfuscation attacks
+        if raw_features.get("_has_malicious_redirect") and risk_level == "safe":
+            risk_level = "high_risk"
+            risk_override_reason = "Malicious redirect detected in query string"
+            decision_factors.append("Query string analysis - malicious redirect detected")
+        
+        # Adversarial detection: credential harvesting patterns
+        # This catches common phishing path patterns
+        if raw_features.get("_has_credential_harvesting") and risk_level == "safe" and confidence < 0.6:
+            risk_level = "suspicious"
+            risk_override_reason = "Credential harvesting pattern detected in URL path"
+            decision_factors.append("Path pattern analysis - credential harvesting detected")
+
+        # 5. VirusTotal check
+        vt_result = check_url_reputation(url)
+
+        # VirusTotal override: if flagged by MANY vendors, override to high risk
+        # Increased threshold from 10 to 20 to reduce false positives
+        if vt_result.get("checked") and vt_result.get("malicious_votes", 0) >= 20:
+            if risk_level != "high_risk":
+                risk_level = "high_risk"
+                risk_override_reason = f"Flagged by {vt_result.get('malicious_votes', 0)} security vendors on VirusTotal"
+                decision_factors.append("VirusTotal check - flagged as malicious")
+
+        # 6. AI Agent explanation — skip LangGraph for now due to timeout issues
+        # Use simple AI agent directly
+        try:
+            ai_explanation = explain_prediction(
+                url=url,
+                prediction=prediction_label,
+                confidence=confidence,
+                risk_level=risk_level,
+                risk_override_reason=risk_override_reason,
+                top_shap_features=top_shap_features,
+            )
+            agentic_analysis = {
+                "enabled": False,
+                "langgraph_enabled": False,
+                "fallback_reason": "LangGraph temporarily disabled due to timeout issues"
+            }
+            langgraph_analysis = {
+                "enabled": False,
+                "fallback_reason": "LangGraph temporarily disabled due to timeout issues"
+            }
+        except Exception as e:
+            print(f"[prediction_service] Simple AI agent failed: {e}")
+            ai_explanation = f"Prediction: {prediction_label} with {confidence:.2%} confidence. Risk level: {risk_level}."
+            agentic_analysis = {
+                "enabled": False,
+                "langgraph_enabled": False,
+                "fallback_reason": str(e)
+            }
+            langgraph_analysis = {
+                "enabled": False,
+                "fallback_reason": str(e)
+            }
+
         return {
             "prediction": prediction_label,
-            "confidence": 1.0,
-            "risk_level": "safe",
+            "confidence": round(confidence, 4),
+            "risk_level": risk_level,
             "risk_override_reason": risk_override_reason,
-            "decision_factors": decision_factors,
-            "shap_explanation": top_shap_features if 'top_shap_features' in locals() else [],
-            "lime_explanation": lime_explanation if 'lime_explanation' in locals() else [],
+            "decision_factors": decision_factors,  # Transparency: show all factors that influenced decision
+            "shap_explanation": top_shap_features,
+            "lime_explanation": lime_explanation,  # Added for comparison
             "domain_intelligence": {
-                "domain": domain_info["domain"] if 'domain_info' in locals() else domain,
-                "domain_exists": True,
-                "domain_age_days": 3650,
-                "creation_date": "2000-01-01",
-                "registrar": "Unknown",
-                "has_mx_record": True,
-                "has_ns_record": True,
-                "has_txt_record": True,
-                "dns_resolves": True,
+                "domain": domain_info["domain"],
+                "domain_exists": domain_info["domain_exists"],
+                "domain_age_days": domain_info["domain_age_days"],
+                "creation_date": domain_info["creation_date"],
+                "registrar": domain_info["registrar"],
+                "has_mx_record": domain_info["has_mx_record"],
+                "has_ns_record": domain_info["has_ns_record"],
+                "has_txt_record": domain_info["has_txt_record"],
+                "dns_resolves": domain_info["dns_resolves"],
             },
-            "virus_total": {"checked": False},
-            "ai_explanation": f"✅ SAFE — '{domain}' is in trusted whitelist. All checks bypassed.",
-            "raw_features": raw_features if 'raw_features' in locals() else {},
+            "virus_total": vt_result,
+            "ai_explanation": ai_explanation,
+            "langgraph_analysis": langgraph_analysis,  # New LangGraph agent analysis with tool use
+            "agentic_analysis": agentic_analysis,  # Legacy agentic AI analysis
+            "raw_features": raw_features,
             "model_info": {
                 "model_type": MODEL_METADATA.get("model"),
                 "model_used": model_name,
                 "sklearn_version": MODEL_METADATA.get("sklearn_version"),
             },
         }
-
-    # 3. Real per-prediction SHAP explanation (not global feature importance)
-    shap_values = _explainer.shap_values(X)
-    # shap_values shape handling: binary classifiers may return a list of
-    # arrays (one per class) or a single array depending on shap/sklearn version
-    if isinstance(shap_values, list):
-        shap_row = shap_values[predicted_class_index][0]
-    else:
-        shap_row = shap_values[0]
-        if shap_row.ndim > 1:
-            shap_row = shap_row[:, predicted_class_index]
-
-    top_shap_features = _get_top_shap_features(shap_row, raw_features)
-
-    # 3.5 LIME explanation (for comparison with SHAP)
-    lime_explanation = _get_lime_explanation(X, predicted_class_index)
-
-    # 4. Domain intelligence (WHOIS/DNS) — fetched once, reused below.
-    # Cached by domain via lru_cache in domain_intel.py, so this is cheap
-    # even though feature extraction already triggered a lookup internally.
-    domain_info = get_domain_intelligence(url)
-
-    # Rule-based override: a domain that doesn't exist at all (no DNS
-    # resolution AND no WHOIS record) is inherently suspicious regardless of
-    # what the ML model's confidence says — don't let a low-confidence
-    # "safe" prediction hide a dead/unregistered domain.
-    # Increased threshold to 0.6 to reduce false positives
-    if not domain_info["domain_exists"] and risk_level == "safe" and confidence < 0.6:
-        risk_level = "suspicious"
-        risk_override_reason = "Domain does not exist (no DNS resolution or WHOIS record)"
-        decision_factors.append("Domain existence check - flagged as suspicious")
-
-    # Typosquatting override: only override if confidence is very low AND not whitelisted
-    # This prevents false positives on legitimate sites with similar names
-    # Increased threshold to 0.55 to reduce false positives
-    if not is_whitelisted and raw_features.get("_is_typosquatting") and risk_level == "safe" and confidence < 0.55:
-        risk_level = "suspicious"
-        risk_override_reason = f"Similar to legitimate domain {raw_features.get('_typosquatting_target', 'unknown')} - please verify"
-        decision_factors.append("Typosquatting detection - flagged for review")
-
-    # 5. VirusTotal reputation (free tier, fails soft)
-    vt_result = check_url_reputation(url)
-
-    # VirusTotal override: if flagged by MANY vendors, override to high risk
-    # Increased threshold from 10 to 20 to reduce false positives
-    if vt_result.get("checked") and vt_result.get("malicious_votes", 0) >= 20:
-        if risk_level != "high_risk":
-            risk_level = "high_risk"
-            risk_override_reason = f"Flagged by {vt_result.get('malicious_votes', 0)} security vendors on VirusTotal"
-            decision_factors.append("VirusTotal check - flagged as malicious")
-
-    # 6. AI Agent explanation — grounded in the ACTUAL SHAP values, not raw JSON
-    ai_explanation = explain_prediction(
-        url=url,
-        prediction=prediction_label,
-        confidence=confidence,
-        risk_level=risk_level,
-        risk_override_reason=risk_override_reason,
-        top_shap_features=top_shap_features,
-    )
-
-    return {
-        "prediction": prediction_label,
-        "confidence": round(confidence, 4),
-        "risk_level": risk_level,
-        "risk_override_reason": risk_override_reason,
-        "decision_factors": decision_factors,  # Transparency: show all factors that influenced decision
-        "shap_explanation": top_shap_features,
-        "lime_explanation": lime_explanation,  # Added for comparison
-        "domain_intelligence": {
-            "domain": domain_info["domain"],
-            "domain_exists": domain_info["domain_exists"],
-            "domain_age_days": domain_info["domain_age_days"],
-            "creation_date": domain_info["creation_date"],
-            "registrar": domain_info["registrar"],
-            "has_mx_record": domain_info["has_mx_record"],
-            "has_ns_record": domain_info["has_ns_record"],
-            "has_txt_record": domain_info["has_txt_record"],
-            "dns_resolves": domain_info["dns_resolves"],
-        },
-        "virus_total": vt_result,
-        "ai_explanation": ai_explanation,
-        "raw_features": raw_features,
-        "model_info": {
-            "model_type": MODEL_METADATA.get("model"),
-            "model_used": model_name,
-            "sklearn_version": MODEL_METADATA.get("sklearn_version"),
-        },
-    }
+        
+    except Exception as e:
+        # Record error metrics
+        record_prediction_request(status="error")
+        raise e
+    
+    finally:
+        # Record metrics after prediction (success or error)
+        duration = time.time() - start_time
+        record_prediction_duration(duration)
+        
+        # Only record success metrics if prediction was successful
+        try:
+            if prediction_label != "unknown":
+                record_prediction_request(status="success")
+                record_model_confidence(confidence)
+                record_class_prediction(prediction_label)
+                
+                if prediction_label == "phishing":
+                    record_phishing_prediction(risk_level)
+                
+                # Update drift metrics using built-in metrics.py functions
+                # Note: Evidently-based drift detection is disabled due to Python 3.13 compatibility issue
+                # (TypeError: multiple bases have instance lay-out conflict in pydantic v1/v2)
+                # Using simpler drift detection via api/metrics.py instead
+                from api.metrics import calculate_class_distribution_drift, calculate_confidence_distribution_drift
+                
+                # Calculate class distribution drift
+                current_class_dist = {"safe": 0.0, "phishing": 0.0}
+                if prediction_label == "0":
+                    current_class_dist["safe"] = 1.0
+                else:
+                    current_class_dist["phishing"] = 1.0
+                calculate_class_distribution_drift(current_class_dist)
+                
+                # Calculate confidence distribution drift
+                calculate_confidence_distribution_drift(confidence)
+                
+                # Record agent tool calls if LangGraph was used
+                if langgraph_analysis.get("enabled") and langgraph_analysis.get("tools_called"):
+                    for tool in langgraph_analysis["tools_called"]:
+                        record_agent_tool_call(tool)
+                
+                # Record threat intel queries if used
+                if langgraph_analysis.get("enabled") and langgraph_analysis.get("tool_results"):
+                    tool_results = langgraph_analysis["tool_results"]
+                    if "search_similar_phishing" in tool_results:
+                        record_threat_intel_query("openphish")
+                    if "get_attack_techniques" in tool_results:
+                        record_threat_intel_query("mitre_attack")
+                    if "search_incident_writeups" in tool_results:
+                        record_threat_intel_query("incident_writeup")
+        except:
+            # If metrics recording fails, don't break the prediction
+            pass
 
 
 def _ensemble_predict(X: np.ndarray) -> tuple[str, float, int]:

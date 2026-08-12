@@ -18,6 +18,8 @@ import re
 import requests
 from bs4 import BeautifulSoup
 
+from services.ssrf_guard import is_url_safe_for_outbound_request
+
 REQUEST_TIMEOUT = 6  # seconds — don't let a slow site stall the whole /predict call
 USER_AGENT = "Mozilla/5.0 (compatible; AI-Security-Platform/2.0; +https://example.com/bot)"
 
@@ -29,8 +31,11 @@ SOCIAL_DOMAINS = (
 
 def fetch_page(url: str) -> str | None:
     """Returns raw HTML text, or None if the page couldn't be fetched.
-    Deliberately does NOT raise — an SSRF-safe caller should validate the
-    URL/scheme *before* calling this (see feature_extractor.py)."""
+    Performs SSRF guard check before making the outbound request."""
+    # SSRF guard: check URL before making outbound request
+    if not is_url_safe_for_outbound_request(url):
+        return None
+    
     try:
         resp = requests.get(
             url,

@@ -167,14 +167,19 @@ Model confidence: {confidence:.1%}
 Risk level: {risk_level}
 {f'Override reason: {risk_override_reason}' if risk_override_reason else ''}
 
-The model's SHAP explanation (actual per-prediction feature attributions, most important first):
+The model's SHAP explanation (these are the actual feature attributions that drove the model's decision):
 {shap_summary}
+
+IMPORTANT: You are explaining the MODEL'S reasoning process, not just describing the URL. The SHAP values above show exactly which features pushed the model toward its prediction and by how much.
 
 Start your response with this exact verdict line: "{verdict}"
 
-Then write a 3-4 sentence explanation of WHY the model reached this decision, grounded strictly in
-the SHAP values above. Do not invent details not present in the SHAP data. Do not just restate
-the feature list — explain what the pattern means from a phishing-detection perspective.
+Then write a 3-4 sentence explanation that:
+1. Identifies the KEY features that most strongly influenced the model's decision (highest absolute SHAP values)
+2. Explains HOW those features pushed the model toward its prediction (positive SHAP = pushed toward phishing, negative = pushed toward legitimate)
+3. Synthesizes the pattern - what the combination of these SHAP-driven factors means from a security perspective
+
+Do NOT simply list features or describe the URL in generic terms. Focus on the MODEL'S actual decision-making process as revealed by SHAP values.
 {f'Note: The risk level was overridden due to: {risk_override_reason}' if risk_override_reason else ''}
 """
 
@@ -190,7 +195,7 @@ the feature list — explain what the pattern means from a phishing-detection pe
                     "num_predict": 300,
                 }
             },
-            timeout=30
+            timeout=5  # Reduced from 30 to 5 seconds to fail fast
         )
         
         if response.status_code == 200:

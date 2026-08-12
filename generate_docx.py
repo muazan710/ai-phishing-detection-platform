@@ -421,7 +421,9 @@ def create_summary_document():
     doc.add_paragraph('• LangGraph tool-calling agent disabled due to Ollama timeout (5-second timeout)')
     doc.add_paragraph('• Error: HTTPConnectionPool(host=\'localhost:11434\'): Read timed out')
     doc.add_paragraph('• Simple AI agent (ai_agent.py) has working fallback - uses _fallback_explanation() with no network calls')
-    doc.add_paragraph('• Agentic AI (agentic_ai.py) is a separate, more complex agent not used as fallback')
+    doc.add_paragraph('• Live-test result with Ollama unreachable: Fallback works correctly, but overall prediction takes 22 seconds')
+    doc.add_paragraph('• Root cause of 22-second delay: Domain intelligence gathering (WHOIS, DNS, VirusTotal) - NOT the AI fallback')
+    doc.add_paragraph('• The fallback itself is instant - the delay is from external API calls before the AI explanation step')
     doc.add_paragraph('• Core functionality (prediction, SHAP, LIME) remains operational')
     
     doc.add_paragraph('Phase 6 - RAG Not Integrated:', style='Heading 3')
@@ -439,6 +441,7 @@ def create_summary_document():
     doc.add_paragraph('Phase 8 - Extension Anomalies:', style='Heading 3')
     doc.add_paragraph('• Wikipedia.org false-positive: Extension showed amber (suspicious) but backend API correctly returned safe (confidence: 0.62, risk_level: safe)')
     doc.add_paragraph('  - Root cause: Extension badge color mapping bug - backend response is correct')
+    doc.add_paragraph('  - Status: NOT FIXED - requires manual browser testing to fix extension code')
     doc.add_paragraph('  - Top SHAP features for Wikipedia: entropy (-0.2122), has_www (+0.1394), domain_age_days (+0.0921)')
     doc.add_paragraph('• micosoft-support.com inconsistency: Extension showed amber (suspicious), backend returned suspicious (confidence: 0.674, risk_level: suspicious)')
     doc.add_paragraph('  - This is consistent behavior - both show suspicious/amber')

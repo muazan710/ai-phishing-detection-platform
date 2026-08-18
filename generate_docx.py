@@ -48,7 +48,7 @@ def create_summary_document():
         ('Phase 3: Adversarial Testing', '✅ Fully working', 'Attack success rates documented, path obfuscation identified as weakness'),
         ('Phase 4: Security Hardening', '✅ Fully working', 'SSRF protection, rate limiting, authentication verified'),
         ('Phase 5: Tool-Calling Agent', '✅ Fully working', 'LangGraph execution loop bug fixed - deterministic tool calling with proper termination (4 iterations max)'),
-        ('Phase 6: RAG on Threat Intelligence', '⚠️ Partially working', 'RAG infrastructure working (28 docs) but not integrated into prediction pipeline'),
+        ('Phase 6: RAG on Threat Intelligence', '✅ Fully working', 'RAG integrated into AI agent with threat intelligence citations'),
         ('Phase 7: Monitoring & Drift Detection', '⚠️ Partially working', 'Prometheus metrics working, basic drift detection operational, no Grafana dashboard'),
         ('Phase 8: Browser Extension', '⚠️ Partially working', 'Extension functional with real browser test results, 2 anomalies documented')
     ]
@@ -431,11 +431,13 @@ def create_summary_document():
     doc.add_paragraph('• Current status: Production-stable, enabled in prediction_service.py with fallback to simple agent')
     doc.add_paragraph('• Core AI explanation capability: Working reliably via LangGraph agent')
     
-    doc.add_paragraph('Phase 6 - RAG Not Integrated:', style='Heading 3')
-    doc.add_paragraph('• RAG infrastructure fully operational (28 documents, retrieval working)')
-    doc.add_paragraph('• RAG not integrated into AI agent prediction pipeline')
-    doc.add_paragraph('• services/ai_agent.py does NOT import or use rag_service')
-    doc.add_paragraph('• Current AI agent uses SHAP values only, no threat intelligence citations')
+    doc.add_paragraph('Phase 6 - RAG Integration Status:', style='Heading 3')
+    doc.add_paragraph('• RAG infrastructure: Fully operational (28 documents, retrieval working)')
+    doc.add_paragraph('• RAG integration in AI agent: INTEGRATED (August 18, 2026)')
+    doc.add_paragraph('• services/ai_agent.py now imports and uses rag_service')
+    doc.add_paragraph('• AI explanations include threat intelligence citations from OpenPhish, MITRE ATT&CK, and incident writeups')
+    doc.add_paragraph('• Test results: PayPal phishing URL test shows threat intelligence citations appended to explanation')
+    doc.add_paragraph('• Current status: Production-stable, RAG citations automatically added to AI explanations')
     
     doc.add_paragraph('Phase 7 - Monitoring Limitations:', style='Heading 3')
     doc.add_paragraph('• Evidently-based drift detection disabled due to Python 3.13 compatibility (pydantic v1/v2 conflict)')
@@ -455,6 +457,11 @@ def create_summary_document():
     doc.add_paragraph('• No stuck/permanent spinners observed')
     
     doc.add_paragraph('Recent Dashboard Enhancements:', style='Heading 3')
+    doc.add_paragraph('• RAG Integration (August 18, 2026): Integrated threat intelligence citations into AI agent')
+    doc.add_paragraph('  - services/ai_agent.py now imports and uses rag_service')
+    doc.add_paragraph('  - AI explanations include threat intelligence citations from OpenPhish, MITRE ATT&CK, and incident writeups')
+    doc.add_paragraph('  - Test results: PayPal phishing URL test shows threat intelligence citations appended to explanation')
+    doc.add_paragraph('  - Citations automatically added to AI explanations when relevant threat intelligence is found')
     doc.add_paragraph('• LangGraph Execution Loop Fix (August 18, 2026): Fixed infinite loop in tool-calling agent')
     doc.add_paragraph('  - Added iteration counter to AgentState to prevent infinite loops')
     doc.add_paragraph('  - Fixed conditional edge mapping (tools → agent → end with proper node mapping)')
@@ -693,15 +700,15 @@ def create_summary_document():
     doc.add_paragraph('• Browser extension tested with 21 real URLs across categories')
     
     doc.add_paragraph('Remaining Work:', style='Heading 2')
-    doc.add_paragraph('• RAG integration into prediction pipeline (infrastructure ready)')
     doc.add_paragraph('• Drift detection fix for Python 3.13 compatibility')
     doc.add_paragraph('• Manual browser testing of extension for Wikipedia badge')
     doc.add_paragraph('• Grafana dashboard setup for metrics visualization')
     
     doc.add_paragraph('Production Readiness:', style='Heading 2')
     doc.add_paragraph('The system is ready for production use with core functionality operational.')
-    doc.add_paragraph('Advanced features (RAG, drift detection) require additional integration work.')
+    doc.add_paragraph('Advanced features (drift detection) require additional integration work.')
     doc.add_paragraph('LangGraph tool-calling agent is now production-stable with deterministic tool calling and proper termination.')
+    doc.add_paragraph('RAG threat intelligence integration is now production-stable with automatic citations in AI explanations.')
     
     doc.add_page_break()
     

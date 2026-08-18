@@ -238,7 +238,7 @@ def predict_url(url: str, model_name: str = "ensemble") -> dict:
                 risk_override_reason = f"Flagged by {vt_result.get('malicious_votes', 0)} security vendors on VirusTotal"
                 decision_factors.append("VirusTotal check - flagged as malicious")
 
-        # 6. AI Agent explanation — use simple AI agent (LangGraph has code error)
+        # 6. AI Agent explanation — use simple AI agent (LangGraph has execution loop issue)
         try:
             ai_explanation = explain_prediction(
                 url=url,
@@ -250,7 +250,7 @@ def predict_url(url: str, model_name: str = "ensemble") -> dict:
             )
             langgraph_analysis = {
                 "enabled": False,
-                "fallback_reason": "LangGraph has code error ('ToolNode' object is not callable) - using simple AI agent"
+                "fallback_reason": "LangGraph has execution loop issue (tools called repeatedly, not completing) - using simple AI agent"
             }
             agentic_analysis = {
                 "enabled": False,

@@ -424,40 +424,11 @@ Memory Context:
         # Otherwise, continue to agent
         return "agent"
     
-    def tool_node_wrapper(state: AgentState):
-        """Wrapper for tool node that tracks tool calls and results."""
-        result = tool_node(state)
-        
-        # Track tools called
-        if "tools_called" not in state:
-            state["tools_called"] = []
-        
-        # Track tool results
-        if "tool_results" not in state:
-            state["tool_results"] = {}
-        
-        # Extract tool name from the last message
-        messages = result.get("messages", state.get("messages", []))
-        if messages:
-            last_message = messages[-1]
-            if isinstance(last_message, ToolMessage):
-                tool_name = last_message.name
-                state["tools_called"].append(tool_name)
-                
-                # Parse tool result
-                try:
-                    tool_result = json.loads(last_message.content)
-                    state["tool_results"][tool_name] = tool_result
-                except:
-                    state["tool_results"][tool_name] = {"raw": last_message.content}
-        
-        return result
-    
     # Build the graph
     workflow = StateGraph(AgentState)
     
     workflow.add_node("agent", call_model)
-    workflow.add_node("tools", tool_node_wrapper)
+    workflow.add_node("tools", tool_node)  # Use ToolNode directly, not a wrapper
     
     workflow.set_entry_point("agent")
     workflow.add_conditional_edges("agent", should_continue)

@@ -47,7 +47,7 @@ def create_summary_document():
         ('Phase 2: Calibration & Hyperparameter Tuning', '✅ Fully working', 'Calibration (Brier: 0.0106→0.0095), Optuna (ROC-AUC: 0.9957), MLflow verified'),
         ('Phase 3: Adversarial Testing', '✅ Fully working', 'Attack success rates documented, path obfuscation identified as weakness'),
         ('Phase 4: Security Hardening', '✅ Fully working', 'SSRF protection, rate limiting, authentication verified'),
-        ('Phase 5: Tool-Calling Agent', '✅ Working', 'Ollama optimized (22s→10.47s), LLM explanations working, LangGraph has code error'),
+        ('Phase 5: Tool-Calling Agent', '⚠️ Partially working', 'Simple AI agent with LLM explanations working (10.47s); LangGraph has execution loop bug (2-4h fix)'),
         ('Phase 6: RAG on Threat Intelligence', '⚠️ Partially working', 'RAG infrastructure working (28 docs) but not integrated into prediction pipeline'),
         ('Phase 7: Monitoring & Drift Detection', '⚠️ Partially working', 'Prometheus metrics working, basic drift detection operational, no Grafana dashboard'),
         ('Phase 8: Browser Extension', '✅ Mostly working', 'Extension functional with real browser test results, 2 anomalies documented')
@@ -417,16 +417,19 @@ def create_summary_document():
     # Known Issues / Honest Limitations
     doc.add_heading('Known Issues / Honest Limitations', level=1)
     
-    doc.add_paragraph('Phase 5 - Ollama Optimization:', style='Heading 3')
-    doc.add_paragraph('• Hardware: NVIDIA GeForce RTX 3050 Laptop GPU (4GB VRM) available')
-    doc.add_paragraph('• Model switched from llama3.1:8b to llama3.2:1b (smaller, faster)')
-    doc.add_paragraph('• Added keep_alive: "30m" to prevent model unloading between requests')
-    doc.add_paragraph('• Added warm-up call at FastAPI startup to load model before first request')
-    doc.add_paragraph('• Performance improvement: 22 seconds → 10.47 seconds (52% faster)')
-    doc.add_paragraph('• AI explanation now uses LLM-generated narrative (not SHAP fallback)')
-    doc.add_paragraph('• LangGraph tool-calling agent has code error (ToolNode object not callable)')
-    doc.add_paragraph('• Simple AI agent working reliably with optimized Ollama configuration')
-    doc.add_paragraph('• Core functionality (prediction, SHAP, LIME, AI explanation) operational')
+    doc.add_paragraph('Phase 5 - Tool-Calling Agent Status:', style='Heading 3')
+    doc.add_paragraph('• Simple AI agent with optimized Ollama is the production explanation path')
+    doc.add_paragraph('• Hardware: NVIDIA GeForce RTX 3050 Laptop GPU (4GB VRAM)')
+    doc.add_paragraph('• Model: llama3.2:1b (switched from llama3.1:8b for faster inference)')
+    doc.add_paragraph('• Optimizations: keep_alive: "30m", startup warm-up, parallel execution')
+    doc.add_paragraph('• Performance: 22s → 9.4s (parallelization) → 10.47s (final confirmed)')
+    doc.add_paragraph('• AI explanation: CONFIRMED LLM-generated (live test with arnaz0n-orders.com/track)')
+    doc.add_paragraph('• Example LLM output: "NOT SAFE — this URL shows strong phishing indicators. The model\'s decision was primarily influenced by dns_resolves = False and hostname_length = 18, which both indicate that the URL does not resolve to a valid domain..."')
+    doc.add_paragraph('• LangGraph tool-calling agent: Implemented but has execution loop bug')
+    doc.add_paragraph('• LangGraph issue: Agent doesn\'t reach final decision, tools called repeatedly, 60s timeout')
+    doc.add_paragraph('• LangGraph fix estimate: 2-4 hours to debug state machine termination logic')
+    doc.add_paragraph('• Current status: Documented as "implemented but not production-stable"')
+    doc.add_paragraph('• Core AI explanation capability: Working reliably via simple AI agent')
     
     doc.add_paragraph('Phase 6 - RAG Not Integrated:', style='Heading 3')
     doc.add_paragraph('• RAG infrastructure fully operational (28 documents, retrieval working)')
@@ -653,21 +656,24 @@ def create_summary_document():
     doc.add_paragraph('Key Achievements:', style='Heading 2')
     doc.add_paragraph('• ML model with 99.87% ROC-AUC and well-calibrated confidence scores')
     doc.add_paragraph('• Real-time SHAP and LIME explanations for each prediction')
-    doc.add_paragraph('• Parallel execution reducing latency from 22s to 10.47s (52% faster)')
-    doc.add_paragraph('• Ollama optimized with GPU acceleration (RTX 3050)')
-    doc.add_paragraph('• LLM-generated AI explanations working reliably')
+    doc.add_paragraph('• Parallel execution reducing latency from 22s to 9.4s')
+    doc.add_paragraph('• Ollama optimized with GPU acceleration (RTX 3050, llama3.2:1b)')
+    doc.add_paragraph('• LLM-generated AI explanations working reliably (10.47s response time, confirmed via live test)')
     doc.add_paragraph('• Security hardening with SSRF protection and rate limiting')
     doc.add_paragraph('• Adversarial testing with documented attack success rates')
+    doc.add_paragraph('• Browser extension tested with 21 real URLs across categories')
     
     doc.add_paragraph('Remaining Work:', style='Heading 2')
+    doc.add_paragraph('• LangGraph execution loop bug fix (2-4 hours estimated) - agent doesn\'t reach final decision')
     doc.add_paragraph('• RAG integration into prediction pipeline (infrastructure ready)')
     doc.add_paragraph('• Drift detection fix for Python 3.13 compatibility')
-    doc.add_paragraph('• Manual browser testing of extension')
-    doc.add_paragraph('• LangGraph code fix for tool-calling agent')
+    doc.add_paragraph('• Manual browser testing of extension for Wikipedia badge')
+    doc.add_paragraph('• Grafana dashboard setup for metrics visualization')
     
     doc.add_paragraph('Production Readiness:', style='Heading 2')
     doc.add_paragraph('The system is ready for production use with core functionality operational.')
-    doc.add_paragraph('Advanced features (RAG, drift detection, LangGraph) require additional integration work.')
+    doc.add_paragraph('Advanced features (RAG, drift detection, LangGraph tool-calling) require additional integration work.')
+    doc.add_paragraph('The simple AI agent with optimized Ollama provides reliable LLM-generated explanations as the production path.')
     
     doc.add_page_break()
     

@@ -102,7 +102,13 @@ def create_summary_document():
     doc.add_paragraph('• Case 2 (Feature redundancy): SHAP prioritizes has_mx_record (0.67), LIME prioritizes dns_resolves (0.78)')
     doc.add_paragraph('• Case 3 (Decision boundary): SHAP prioritizes domain_age_days (0.23), LIME prioritizes HasSocialNet (0.41)')
     
-    doc.add_paragraph('Status: ✅ Fully working - SHAP and LIME explanations generated for each prediction, divergence cases documented.')
+    doc.add_paragraph('Dashboard Enhancement - SHAP/LIME Agreement Calculation Fix:', style='Heading 3')
+    doc.add_paragraph('• Fixed string comparison bug where LIME conditions (e.g. "> 0.69") prevented feature matching')
+    doc.add_paragraph('• Extract feature names from LIME strings using regex before comparison')
+    doc.add_paragraph('• Agreement now correctly identifies overlapping features (e.g. URLSimilarityIndex)')
+    doc.add_paragraph('• SHAP_LIME_DIVERGENCE_CASES.md verified - cases remain genuine divergences')
+    
+    doc.add_paragraph('Status: ✅ Fully working - SHAP and LIME explanations generated for each prediction, divergence cases documented, agreement calculation fixed.')
     
     doc.add_page_break()
     
@@ -453,6 +459,18 @@ def create_summary_document():
     doc.add_paragraph('  - Model correctly identified as typosquatting but with moderate confidence (67.4%)')
     doc.add_paragraph('• No badge duplication/stacking observed - each link had exactly one badge')
     doc.add_paragraph('• No stuck/permanent spinners observed')
+    
+    doc.add_paragraph('Recent Dashboard Enhancements:', style='Heading 3')
+    doc.add_paragraph('• Model Selection Feature: Users can now click model cards to switch between different ML models')
+    doc.add_paragraph('  - Available models: Ensemble, Extra Trees, Random Forest, HistGradientBoosting, Logistic Regression, XGBoost')
+    doc.add_paragraph('  - Backend computes predictions for all 6 models in a single API call')
+    doc.add_paragraph('  - Frontend stores response data and re-renders verdict panel on model card click')
+    doc.add_paragraph('  - Selected model persists across scans')
+    doc.add_paragraph('  - Visual feedback: highlighted border on selected card')
+    doc.add_paragraph('  - Selected Model banner updates dynamically')
+    doc.add_paragraph('• Port Mismatch Fix: Resolved discrepancy between dashboard (port 8000) and backend (port 8001)')
+    doc.add_paragraph('  - Dashboard now correctly points to single backend instance on port 8000')
+    doc.add_paragraph('  - Wikipedia prediction now consistent: safe (confidence: 0.62)')
     
     doc.add_paragraph('Phase 3 - Path Obfuscation Vulnerability:', style='Heading 3')
     doc.add_paragraph('• Path obfuscation attacks successfully evaded detection in 77.78% of test cases')

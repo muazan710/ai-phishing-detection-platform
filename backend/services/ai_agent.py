@@ -25,7 +25,7 @@ import os
 import requests
 
 OLLAMA_BASE_URL = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434")
-OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "llama3.1")
+OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "llama3.2:1b")
 
 
 def _fallback_explanation(url: str, prediction: str, top_shap_features: list[dict]) -> str:
@@ -190,6 +190,7 @@ Do NOT simply list features or describe the URL in generic terms. Focus on the M
                 "model": OLLAMA_MODEL,
                 "prompt": prompt,
                 "stream": False,
+                "keep_alive": "30m",
                 "options": {
                     "temperature": 0.3,
                     "num_predict": 300,

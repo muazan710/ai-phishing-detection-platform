@@ -238,8 +238,7 @@ def predict_url(url: str, model_name: str = "ensemble") -> dict:
                 risk_override_reason = f"Flagged by {vt_result.get('malicious_votes', 0)} security vendors on VirusTotal"
                 decision_factors.append("VirusTotal check - flagged as malicious")
 
-        # 6. AI Agent explanation — skip LangGraph for now due to timeout issues
-        # Use simple AI agent directly
+        # 6. AI Agent explanation — use simple AI agent (LangGraph has code error)
         try:
             ai_explanation = explain_prediction(
                 url=url,
@@ -249,25 +248,25 @@ def predict_url(url: str, model_name: str = "ensemble") -> dict:
                 risk_override_reason=risk_override_reason,
                 top_shap_features=top_shap_features,
             )
+            langgraph_analysis = {
+                "enabled": False,
+                "fallback_reason": "LangGraph has code error ('ToolNode' object is not callable) - using simple AI agent"
+            }
             agentic_analysis = {
                 "enabled": False,
                 "langgraph_enabled": False,
-                "fallback_reason": "LangGraph temporarily disabled due to timeout issues"
-            }
-            langgraph_analysis = {
-                "enabled": False,
-                "fallback_reason": "LangGraph temporarily disabled due to timeout issues"
+                "fallback_reason": "Using simple AI agent with optimized Ollama"
             }
         except Exception as e:
             print(f"[prediction_service] Simple AI agent failed: {e}")
             ai_explanation = f"Prediction: {prediction_label} with {confidence:.2%} confidence. Risk level: {risk_level}."
+            langgraph_analysis = {
+                "enabled": False,
+                "fallback_reason": str(e)
+            }
             agentic_analysis = {
                 "enabled": False,
                 "langgraph_enabled": False,
-                "fallback_reason": str(e)
-            }
-            langgraph_analysis = {
-                "enabled": False,
                 "fallback_reason": str(e)
             }
 

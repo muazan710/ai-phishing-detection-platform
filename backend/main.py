@@ -101,6 +101,34 @@ def initialise_postgres():
         # Continue startup even if PostgreSQL fails
 
 
+@app.on_event("startup")
+def warm_up_ollama():
+    """Warm up Ollama model at startup to reduce first-request latency."""
+    try:
+        import requests
+        ollama_base_url = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434")
+        ollama_model = os.getenv("OLLAMA_MODEL", "llama3.2:1b")
+        
+        print(f"Warming up Ollama model: {ollama_model}...")
+        response = requests.post(
+            f"{ollama_base_url}/api/generate",
+            json={
+                "model": ollama_model,
+                "prompt": "warm up",
+                "stream": False,
+                "keep_alive": "30m"
+            },
+            timeout=60
+        )
+        
+        if response.status_code == 200:
+            print(f"Ollama warm-up successful: {ollama_model}")
+        else:
+            print(f"Ollama warm-up failed: {response.status_code}")
+    except Exception as e:
+        print(f"Ollama warm-up failed (non-fatal): {e}")
+
+
 @app.get("/api", include_in_schema=False)
 def api_home():
     return {

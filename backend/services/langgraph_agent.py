@@ -23,7 +23,7 @@ from services.agent_memory import get_agent_memory
 import requests
 
 OLLAMA_BASE_URL = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434")
-OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "llama3.1")
+OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "llama3.2:1b")
 
 
 class AgentState(TypedDict):
@@ -55,6 +55,7 @@ class OllamaLLM:
                     "model": self.model,
                     "prompt": prompt,
                     "stream": False,
+                    "keep_alive": "30m",
                     "options": {
                         "temperature": 0.3,
                         "num_predict": 500,

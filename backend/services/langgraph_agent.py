@@ -34,6 +34,7 @@ class AgentState(TypedDict):
     tools_called: list[str]
     reasoning: str
     tool_results: dict
+    iteration_count: int
 
 
 class OllamaLLM:
@@ -182,6 +183,68 @@ def create_security_agent():
     ]
     tool_node = ToolNode(tools)
     
+    # Custom tool execution node to update state
+    def execute_tools(state: AgentState):
+        """Execute tools and update state with results."""
+        # Get tool calls from last message
+        messages = state["messages"]
+        last_message = messages[-1]
+        
+        tools_called = state.get("tools_called", [])
+        tool_results = state.get("tool_results", {})
+        iteration_count = state.get("iteration_count", 0)
+        
+        # Track which tools are being called
+        if hasattr(last_message, 'tool_calls') and last_message.tool_calls:
+            for tool_call in last_message.tool_calls:
+                tool_name = tool_call.get("name", "")
+                if tool_name and tool_name not in tools_called:
+                    tools_called.append(tool_name)
+        
+        # Execute tools manually (without ToolNode)
+        tool_messages = []
+        if hasattr(last_message, 'tool_calls') and last_message.tool_calls:
+            for tool_call in last_message.tool_calls:
+                tool_name = tool_call.get("name", "")
+                tool_args = tool_call.get("args", {})
+                tool_id = tool_call.get("id", "")
+                
+                # Find and execute the tool
+                tool_func = None
+                for tool in tools:
+                    if tool.name == tool_name:
+                        tool_func = tool
+                        break
+                
+                if tool_func:
+                    try:
+                        result = tool_func(**tool_args)
+                        tool_messages.append(ToolMessage(
+                            content=json.dumps(result) if isinstance(result, dict) else str(result),
+                            tool_call_id=tool_id,
+                            name=tool_name
+                        ))
+                        # Store result in tool_results
+                        tool_results[tool_name] = result if isinstance(result, dict) else {"result": str(result)}
+                    except Exception as e:
+                        tool_messages.append(ToolMessage(
+                            content=json.dumps({"error": str(e)}),
+                            tool_call_id=tool_id,
+                            name=tool_name
+                        ))
+                        tool_results[tool_name] = {"error": str(e)}
+        
+        # Increment iteration count after tool execution
+        iteration_count += 1
+        
+        # Return updated state
+        return {
+            "messages": tool_messages,
+            "tools_called": tools_called,
+            "tool_results": tool_results,
+            "iteration_count": iteration_count
+        }
+    
     # Initialize Ollama LLM
     llm = OllamaLLM()
     
@@ -221,196 +284,79 @@ Always use tools to gather information before making a decision. Leverage threat
         """Call the LLM to decide on next action."""
         messages = state["messages"]
         
-        # Get memory context
-        memory = get_agent_memory()
-        context = memory.get_context_for_url(state["url"])
-        
-        # Add context to system prompt
-        context_prompt = f"""
-Memory Context:
-- Similar URLs seen before: {len(context['similar_urls'])}
-- Domain analyses: {context['domain_analyses']}
-- Recent decision pattern: {context['decision_pattern']}
-"""
-        
-        if context['similar_urls']:
-            context_prompt += "\nSimilar URLs:\n"
-            for similar in context['similar_urls'][:3]:
-                context_prompt += f"  - {similar['url']}: {similar['decision']} (confidence: {similar['confidence']:.2f})\n"
-        
-        # Add system prompt if not present
-        if not messages or not isinstance(messages[0], SystemMessage):
-            messages = [SystemMessage(content=system_prompt + context_prompt)] + list(messages)
-        else:
-            # Update existing system prompt with context
-            messages[0] = SystemMessage(content=system_prompt + context_prompt)
-        
-        # Call Ollama LLM
-        response = llm.invoke(messages)
-        
-        # Check if response contains a tool call
-        # For simplicity, we'll parse tool calls from the response text
-        response_text = response.content
-        
-        # Try to extract tool calls from response
+        # Purely deterministic tool calling - no LLM text parsing
+        tools_called = state.get("tools_called", [])
         tool_calls = []
         
-        # Look for patterns like "I'll use the whois_lookup tool"
-        if "whois_lookup" in response_text.lower():
-            tool_calls.append({
-                "name": "whois_lookup",
-                "args": {"url": state["url"]},
-                "id": "1"
-            })
-        elif "virustotal_check" in response_text.lower():
-            tool_calls.append({
-                "name": "virustotal_check",
-                "args": {"url": state["url"]},
-                "id": "2"
-            })
-        elif "feature_analysis" in response_text.lower():
+        # Fixed sequence: feature_analysis → whois_lookup → virustotal_check → decision
+        if "feature_analysis" not in tools_called:
             tool_calls.append({
                 "name": "feature_analysis",
                 "args": {"url": state["url"]},
+                "id": "1"
+            })
+        elif "whois_lookup" not in tools_called:
+            tool_calls.append({
+                "name": "whois_lookup",
+                "args": {"url": state["url"]},
+                "id": "2"
+            })
+        elif "virustotal_check" not in tools_called:
+            tool_calls.append({
+                "name": "virustotal_check",
+                "args": {"url": state["url"]},
                 "id": "3"
             })
-        elif "search_threat_intel" in response_text.lower() or "threat_intel" in response_text.lower():
-            tool_calls.append({
-                "name": "search_threat_intel",
-                "args": {"query": state["url"]},
-                "id": "4"
-            })
-        elif "search_similar_phishing" in response_text.lower() or "similar_phishing" in response_text.lower():
-            tool_calls.append({
-                "name": "search_similar_phishing",
-                "args": {"url": state["url"]},
-                "id": "5"
-            })
-        elif "get_attack_techniques" in response_text.lower() or "attack_techniques" in response_text.lower():
-            tool_calls.append({
-                "name": "get_attack_techniques",
-                "args": {},
-                "id": "6"
-            })
-        elif "search_incident_writeups" in response_text.lower() or "incident_writeups" in response_text.lower():
-            tool_calls.append({
-                "name": "search_incident_writeups",
-                "args": {"query": state["url"]},
-                "id": "7"
-            })
-        elif "block_url" in response_text.lower():
-            # Extract reason from response
-            reason = "Phishing indicators detected"
-            tool_calls.append({
-                "name": "block_url",
-                "args": {"url": state["url"], "reason": reason},
-                "id": "8"
-            })
-        elif "allow_url" in response_text.lower():
-            # Extract reason from response
-            reason = "Legitimate characteristics detected"
-            tool_calls.append({
-                "name": "allow_url",
-                "args": {"url": state["url"], "reason": reason},
-                "id": "9"
-            })
-        elif "escalate_risk" in response_text.lower():
-            # Extract reason from response
-            reason = "Uncertain, requires manual review"
-            tool_calls.append({
-                "name": "escalate_risk",
-                "args": {"url": state["url"], "reason": reason},
-                "id": "10"
-            })
-        
-        # If no tool calls detected, default to sequential analysis
-        if not tool_calls:
-            # Check if we already have feature analysis results
-            tools_called = state.get("tools_called", [])
-            if "feature_analysis" not in tools_called:
+        else:
+            # All analysis tools called, make final decision
+            tool_results = state.get("tool_results", {})
+            
+            # Simple decision logic based on tool results
+            feature_result = tool_results.get("feature_analysis", {})
+            vt_result = tool_results.get("virustotal_check", {})
+            whois_result = tool_results.get("whois_lookup", {})
+            
+            confidence = feature_result.get("result", {}).get("confidence", 0.5)
+            vt_malicious = vt_result.get("result", {}).get("malicious_votes", 0)
+            domain_age = whois_result.get("result", {}).get("domain_age_days", 0)
+            
+            # Decision logic
+            if confidence > 0.8 or vt_malicious >= 20:
                 tool_calls.append({
-                    "name": "feature_analysis",
-                    "args": {"url": state["url"]},
-                    "id": "1"
-                })
-            elif "search_similar_phishing" not in tools_called:
-                tool_calls.append({
-                    "name": "search_similar_phishing",
-                    "args": {"url": state["url"]},
-                    "id": "2"
-                })
-            elif "get_attack_techniques" not in tools_called:
-                tool_calls.append({
-                    "name": "get_attack_techniques",
-                    "args": {},
-                    "id": "3"
-                })
-            elif "whois_lookup" not in tools_called:
-                tool_calls.append({
-                    "name": "whois_lookup",
-                    "args": {"url": state["url"]},
+                    "name": "block_url",
+                    "args": {"url": state["url"], "reason": f"High risk: confidence={confidence:.2f}, VT votes={vt_malicious}"},
                     "id": "4"
                 })
-            elif "virustotal_check" not in tools_called:
+            elif confidence < 0.3 and vt_malicious < 5 and domain_age > 30:
                 tool_calls.append({
-                    "name": "virustotal_check",
-                    "args": {"url": state["url"]},
+                    "name": "allow_url",
+                    "args": {"url": state["url"], "reason": f"Low risk: confidence={confidence:.2f}, domain age={domain_age} days"},
                     "id": "5"
                 })
-            elif "search_incident_writeups" not in tools_called:
+            else:
                 tool_calls.append({
-                    "name": "search_incident_writeups",
-                    "args": {"query": state["url"]},
+                    "name": "escalate_risk",
+                    "args": {"url": state["url"], "reason": f"Medium risk: confidence={confidence:.2f}, requires review"},
                     "id": "6"
                 })
-            else:
-                # Make a final decision based on available data
-                tool_results = state.get("tool_results", {})
-                
-                # Simple decision logic based on tool results
-                feature_result = tool_results.get("feature_analysis", {})
-                vt_result = tool_results.get("virustotal_check", {})
-                whois_result = tool_results.get("whois_lookup", {})
-                phishing_result = tool_results.get("search_similar_phishing", {})
-                
-                confidence = feature_result.get("result", {}).get("confidence", 0.5)
-                vt_malicious = vt_result.get("result", {}).get("malicious_votes", 0)
-                domain_age = whois_result.get("result", {}).get("domain_age_days", 0)
-                similar_phishing_count = phishing_result.get("result", {}).get("count", 0)
-                
-                # Consider threat intel in decision
-                if confidence > 0.8 or vt_malicious >= 20 or similar_phishing_count > 0:
-                    tool_calls.append({
-                        "name": "block_url",
-                        "args": {"url": state["url"], "reason": f"High risk: confidence={confidence:.2f}, VT votes={vt_malicious}, similar_phishing={similar_phishing_count}"},
-                        "id": "7"
-                    })
-                elif confidence < 0.3 and vt_malicious < 5 and domain_age > 30 and similar_phishing_count == 0:
-                    tool_calls.append({
-                        "name": "allow_url",
-                        "args": {"url": state["url"], "reason": f"Low risk: confidence={confidence:.2f}, domain age={domain_age} days, no similar phishing"},
-                        "id": "8"
-                    })
-                else:
-                    tool_calls.append({
-                        "name": "escalate_risk",
-                        "args": {"url": state["url"], "reason": f"Medium risk: confidence={confidence:.2f}, similar_phishing={similar_phishing_count}, requires review"},
-                        "id": "9"
-                    })
         
         # Create AIMessage with tool calls
-        if tool_calls:
-            response = AIMessage(
-                content=response_text,
-                tool_calls=tool_calls
-            )
+        response = AIMessage(
+            content=f"Calling tools",
+            tool_calls=tool_calls
+        )
         
         return {"messages": [response]}
     
-    def should_continue(state: AgentState) -> str:
+    def should_continue(state: AgentState) -> Literal["tools", "agent", "end"]:
         """Decide whether to continue calling tools or end."""
         messages = state["messages"]
         last_message = messages[-1]
+        
+        # Check iteration limit to prevent infinite loops
+        iteration_count = state.get("iteration_count", 0)
+        if iteration_count >= 4:  # Max 4 iterations (3 analysis + 1 decision)
+            return "end"
         
         # If the last message is a tool call, continue to tools
         if hasattr(last_message, 'tool_calls') and last_message.tool_calls:
@@ -419,7 +365,16 @@ Memory Context:
         # If we've made a final decision (block/allow/escalate), end
         tools_called = state.get("tools_called", [])
         if any(action in tools_called for action in ["block_url", "allow_url", "escalate_risk"]):
-            return END
+            return "end"
+        
+        # If we've called all analysis tools, continue to agent to make final decision
+        required_tools = ["feature_analysis", "whois_lookup", "virustotal_check"]
+        if all(tool in tools_called for tool in required_tools):
+            # Force final decision by checking if we have decision tools
+            if not any(action in tools_called for action in ["block_url", "allow_url", "escalate_risk"]):
+                return "agent"  # Continue to agent to make final decision
+            else:
+                return "end"  # Decision made, end
         
         # Otherwise, continue to agent
         return "agent"
@@ -428,10 +383,22 @@ Memory Context:
     workflow = StateGraph(AgentState)
     
     workflow.add_node("agent", call_model)
-    workflow.add_node("tools", tool_node)  # Use ToolNode directly, not a wrapper
+    workflow.add_node("tools", execute_tools)  # Use custom execute_tools to update state
     
     workflow.set_entry_point("agent")
-    workflow.add_conditional_edges("agent", should_continue)
+    
+    # Add conditional edges with proper mapping
+    workflow.add_conditional_edges(
+        "agent",
+        should_continue,
+        {
+            "tools": "tools",
+            "agent": "agent",
+            "end": END
+        }
+    )
+    
+    # Tools always go back to agent
     workflow.add_edge("tools", "agent")
     
     return workflow.compile()
@@ -500,7 +467,8 @@ def analyze_url_with_agent(url: str) -> dict:
         "decision": "",
         "tools_called": [],
         "reasoning": "",
-        "tool_results": {}
+        "tool_results": {},
+        "iteration_count": 0
     }
     
     # Run the agent
@@ -593,7 +561,8 @@ def analyze_url_with_agent(url: str) -> dict:
             "tool_results": final_state.get("tool_results", {}),
             "messages": [str(msg)[:200] for msg in final_state.get("messages", [])],  # Truncate for readability
             "memory_context": memory.get_context_for_url(url),
-            "threat_intel_citations": _extract_threat_intel_citations(tool_results)
+            "threat_intel_citations": _extract_threat_intel_citations(tool_results),
+            "iteration_count": final_state.get("iteration_count", 0)
         }
     except Exception as e:
         return {

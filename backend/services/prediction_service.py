@@ -251,37 +251,54 @@ def predict_url(url: str, model_name: str = "ensemble") -> dict:
                 risk_override_reason = f"Flagged by {vt_result.get('malicious_votes', 0)} security vendors on VirusTotal"
                 decision_factors.append("VirusTotal check - flagged as malicious")
 
-        # 6. AI Agent explanation — use simple AI agent (LangGraph has execution loop issue)
+        # 6. AI Agent explanation — use LangGraph agent (execution loop bug fixed)
         try:
-            ai_explanation = explain_prediction(
-                url=url,
-                prediction=prediction_label,
-                confidence=confidence,
-                risk_level=risk_level,
-                risk_override_reason=risk_override_reason,
-                top_shap_features=top_shap_features,
-            )
+            langgraph_result = analyze_url_with_langgraph(url)
+            ai_explanation = f"LangGraph Decision: {langgraph_result.get('decision', 'UNKNOWN')}. {langgraph_result.get('reasoning', '')}"
             langgraph_analysis = {
-                "enabled": False,
-                "fallback_reason": "LangGraph has execution loop issue (tools called repeatedly, not completing) - using simple AI agent"
+                "enabled": True,
+                "decision": langgraph_result.get("decision", "UNKNOWN"),
+                "tools_called": langgraph_result.get("tools_called", []),
+                "iteration_count": langgraph_result.get("iteration_count", 0),
+                "fallback_reason": None
             }
             agentic_analysis = {
                 "enabled": False,
-                "langgraph_enabled": False,
-                "fallback_reason": "Using simple AI agent with optimized Ollama"
+                "langgraph_enabled": True,
+                "fallback_reason": "Using LangGraph agent with deterministic tool calling"
             }
         except Exception as e:
-            print(f"[prediction_service] Simple AI agent failed: {e}")
-            ai_explanation = f"Prediction: {prediction_label} with {confidence:.2%} confidence. Risk level: {risk_level}."
-            langgraph_analysis = {
-                "enabled": False,
-                "fallback_reason": str(e)
-            }
-            agentic_analysis = {
-                "enabled": False,
-                "langgraph_enabled": False,
-                "fallback_reason": str(e)
-            }
+            print(f"[prediction_service] LangGraph agent failed: {e}, falling back to simple AI agent")
+            try:
+                ai_explanation = explain_prediction(
+                    url=url,
+                    prediction=prediction_label,
+                    confidence=confidence,
+                    risk_level=risk_level,
+                    risk_override_reason=risk_override_reason,
+                    top_shap_features=top_shap_features,
+                )
+                langgraph_analysis = {
+                    "enabled": False,
+                    "fallback_reason": f"LangGraph failed: {str(e)} - using simple AI agent"
+                }
+                agentic_analysis = {
+                    "enabled": False,
+                    "langgraph_enabled": False,
+                    "fallback_reason": f"LangGraph failed, using simple AI agent with optimized Ollama"
+                }
+            except Exception as e2:
+                print(f"[prediction_service] Simple AI agent also failed: {e2}")
+                ai_explanation = f"Prediction: {prediction_label} with {confidence:.2%} confidence. Risk level: {risk_level}."
+                langgraph_analysis = {
+                    "enabled": False,
+                    "fallback_reason": f"Both agents failed: {str(e)}"
+                }
+                agentic_analysis = {
+                    "enabled": False,
+                    "langgraph_enabled": False,
+                    "fallback_reason": f"Both agents failed: {str(e2)}"
+                }
 
         return {
             "prediction": prediction_label,

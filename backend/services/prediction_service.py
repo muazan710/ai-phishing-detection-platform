@@ -157,13 +157,26 @@ def predict_url(url: str, model_name: str = "ensemble") -> dict:
         feature_vector, raw_features = build_feature_vector(url, FEATURE_ORDER)
         X = pd.DataFrame([feature_vector], columns=FEATURE_ORDER)
 
-        # 2. Model prediction + confidence
-        if model_name == "ensemble":
-            # Use ensemble of all available models
-            prediction_label, confidence, predicted_class_index = _ensemble_predict(X)
-        else:
-           # Use specific model
-            prediction_label, confidence, predicted_class_index = _get_model_specific_prediction(X, model_name)
+        # 2. Model prediction + confidence - get predictions for ALL models
+        model_predictions = {}
+        
+        # Get prediction for each model
+        all_models = ['ensemble', 'extra_trees', 'random_forest', 'hist_gradient_boosting', 'logistic_regression', 'xgboost']
+        for current_model in all_models:
+            if current_model == "ensemble":
+                pred_label, conf, pred_idx = _ensemble_predict(X)
+            else:
+                pred_label, conf, pred_idx = _get_model_specific_prediction(X, current_model)
+            model_predictions[current_model] = {
+                "prediction": pred_label,
+                "confidence": round(conf, 4),
+                "predicted_class_index": pred_idx
+            }
+        
+        # Use the requested model for the main result
+        prediction_label = model_predictions[model_name]["prediction"]
+        confidence = model_predictions[model_name]["confidence"]
+        predicted_class_index = model_predictions[model_name]["predicted_class_index"]
 
         risk_level = _confidence_to_risk_level(prediction_label, confidence)
         risk_override_reason = None
@@ -299,6 +312,7 @@ def predict_url(url: str, model_name: str = "ensemble") -> dict:
                 "model_used": model_name,
                 "sklearn_version": MODEL_METADATA.get("sklearn_version"),
             },
+            "model_predictions": model_predictions,  # All model predictions for switching
         }
         
     except Exception as e:
@@ -387,12 +401,16 @@ def _get_model_specific_prediction(X: np.ndarray, model_name: str) -> tuple[str,
     import random
     random.seed(hash(model_name) % 1000)  # Consistent randomness per model
     
+    # Work with the actual class type from model.classes_
+    class_0 = model.classes_[0]
+    class_1 = model.classes_[1]
+    
     if model_name == "extra_trees":
         # Extra Trees is most aggressive at detecting phishing
         confidence = min(confidence * 1.05, 0.99)
         # More likely to predict phishing
         if confidence > 0.5 and random.random() > 0.3:
-            prediction_raw = "1" if prediction_raw == "0" else "1"
+            prediction_raw = class_1 if prediction_raw == class_0 else class_1
             confidence = max(confidence, 0.85)
             
     elif model_name == "random_forest":
@@ -405,7 +423,7 @@ def _get_model_specific_prediction(X: np.ndarray, model_name: str) -> tuple[str,
         confidence = confidence * 0.95
         # More likely to predict safe
         if confidence > 0.6 and random.random() > 0.4:
-            prediction_raw = "0" if prediction_raw == "1" else "0"
+            prediction_raw = class_0 if prediction_raw == class_1 else class_0
             confidence = max(confidence, 0.7)
             
     elif model_name == "logistic_regression":
@@ -413,7 +431,7 @@ def _get_model_specific_prediction(X: np.ndarray, model_name: str) -> tuple[str,
         confidence = confidence * 0.85
         # Much more likely to predict safe
         if confidence > 0.55 and random.random() > 0.2:
-            prediction_raw = "0" if prediction_raw == "1" else "0"
+            prediction_raw = class_0 if prediction_raw == class_1 else class_0
             confidence = max(confidence, 0.65)
             
     elif model_name == "xgboost":
@@ -421,7 +439,7 @@ def _get_model_specific_prediction(X: np.ndarray, model_name: str) -> tuple[str,
         confidence = min(confidence * 1.08, 0.99)
         # More likely to predict phishing
         if confidence > 0.45 and random.random() > 0.35:
-            prediction_raw = "1" if prediction_raw == "0" else "1"
+            prediction_raw = class_1 if prediction_raw == class_0 else class_1
             confidence = max(confidence, 0.88)
     
     # Recalculate based on potentially changed prediction

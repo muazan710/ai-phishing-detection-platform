@@ -4,6 +4,7 @@ from security.ssrf_protection import comprehensive_url_validation
 
 class URLRequest(BaseModel):
     url: str
+    model: str = "ensemble"  # Default to ensemble
 
     @field_validator('url')
     @classmethod

@@ -711,6 +711,7 @@
 
         // Model Selection
         let selectedModel = 'ensemble';
+        let currentResponseData = null; // Store current API response for model switching
 
         function selectModel(model) {
             selectedModel = model;
@@ -737,6 +738,33 @@
                 'xgboost': 'XGBoost'
             };
             document.getElementById('selectedModelDisplay').textContent = modelNames[model] || model;
+            
+            // Re-render verdict panel with selected model's prediction if data exists
+            if (currentResponseData && currentResponseData.model_predictions) {
+                const modelData = currentResponseData.model_predictions[model];
+                if (modelData) {
+                    // Create a new response object with the selected model's prediction
+                    const updatedData = {
+                        ...currentResponseData,
+                        prediction: modelData.prediction,
+                        confidence: modelData.confidence,
+                        risk_level: _confidenceToRiskLevel(modelData.prediction, modelData.confidence)
+                    };
+                    displayResults(updatedData);
+                }
+            }
+        }
+        
+        function _confidenceToRiskLevel(prediction, confidence) {
+            if (prediction === "1") {
+                if (confidence >= 0.7) return "high_risk";
+                if (confidence >= 0.5) return "suspicious";
+                return "low_risk";
+            } else {
+                if (confidence >= 0.7) return "safe";
+                if (confidence >= 0.5) return "safe";
+                return "suspicious";
+            }
         }
 
         // Load user info
@@ -817,6 +845,10 @@
                 console.log('API Response:', data);
                 console.log('SHAP explanation:', data.shap_explanation);
                 console.log('LIME explanation:', data.lime_explanation);
+                
+                // Store response data for model switching
+                currentResponseData = data;
+                
                 displayResults(data);
 
             } catch (error) {

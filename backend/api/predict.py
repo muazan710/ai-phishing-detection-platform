@@ -177,7 +177,7 @@ def predict(request: Request, url_request: URLRequest, user = Security(get_authe
         import warnings
         warnings.warn("VirusTotal rate limit exceeded. Skipping VirusTotal check.")
     
-    result = predict_url(str(url_request.url))
+    result = predict_url(str(url_request.url), url_request.model)
 
     response = {
         "url": url_request.url,

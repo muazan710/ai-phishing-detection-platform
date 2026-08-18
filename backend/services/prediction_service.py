@@ -43,7 +43,7 @@ import shap
 from services.domain_intel import get_domain_intelligence
 from services.feature_extractor import build_feature_vector
 from services.virus_check import check_url_reputation
-from services.ai_agent import explain_prediction
+from services.ai_agent import explain_prediction, retrieve_threat_intelligence
 from services.agentic_ai import analyze_url_with_agent
 from services.langgraph_agent import analyze_url_with_agent as analyze_url_with_langgraph
 # Temporarily disabled due to Pydantic/Evidently compatibility issue
@@ -64,6 +64,13 @@ from api.metrics import (
     update_feature_drift_score
 )
 import time
+
+# Warm up RAG instance on module import so sentence-transformers weights are loaded into memory
+try:
+    from services.rag_service import get_rag_instance
+    _ = get_rag_instance()
+except Exception:
+    pass
 
 # LIME explainer for comparison (initialized lazily when needed)
 _lime_explainer = None
@@ -198,18 +205,19 @@ def predict_url(url: str, model_name: str = "ensemble") -> dict:
         # 3.5 LIME explanation (for comparison with SHAP)
         lime_explanation = _get_lime_explanation(X, predicted_class_index)
 
-        # 4. Parallel execution of independent API calls (WHOIS/DNS, VirusTotal)
-        # These calls are independent and can run simultaneously to reduce latency
-        # Sequential: WHOIS (4s) + VirusTotal (8s) = 12s
-        # Parallel: max(4s, 8s) = 8s (saves 4s)
-        with ThreadPoolExecutor(max_workers=3) as executor:
+        # 4. Parallel execution of independent API calls (WHOIS/DNS, VirusTotal, RAG Threat Intel)
+        # These calls are independent and can run simultaneously to reduce latency:
+        # WHOIS, VirusTotal, and ChromaDB threat-intel retrieval run concurrently.
+        with ThreadPoolExecutor(max_workers=4) as executor:
             # Submit independent calls in parallel
             domain_info_future = executor.submit(get_domain_intelligence, url)
             vt_result_future = executor.submit(check_url_reputation, url)
+            rag_future = executor.submit(retrieve_threat_intelligence, url, top_shap_features)
             
-            # Wait for both to complete
+            # Wait for all to complete
             domain_info = domain_info_future.result()
             vt_result = vt_result_future.result()
+            rag_context, rag_citations = rag_future.result()
 
         # Rule-based override: a domain that doesn't exist at all (no DNS
         # resolution AND no WHOIS record) is inherently suspicious regardless of
@@ -251,7 +259,7 @@ def predict_url(url: str, model_name: str = "ensemble") -> dict:
                 risk_override_reason = f"Flagged by {vt_result.get('malicious_votes', 0)} security vendors on VirusTotal"
                 decision_factors.append("VirusTotal check - flagged as malicious")
 
-        # 6. AI Agent explanation — use simple AI agent with RAG integration
+        # 6. AI Agent explanation — use simple AI agent with pre-fetched RAG integration
         try:
             ai_explanation = explain_prediction(
                 url=url,
@@ -260,6 +268,8 @@ def predict_url(url: str, model_name: str = "ensemble") -> dict:
                 risk_level=risk_level,
                 risk_override_reason=risk_override_reason,
                 top_shap_features=top_shap_features,
+                rag_context=rag_context,
+                rag_citations=rag_citations,
             )
             langgraph_analysis = {
                 "enabled": False,

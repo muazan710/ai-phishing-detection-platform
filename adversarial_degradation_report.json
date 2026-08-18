@@ -1,0 +1,63 @@
+{
+  "baseline_accuracy": 0.8666666666666667,
+  "overall_degradation": 0.27555555555555555,
+  "attack_classes": [
+    {
+      "attack_class": "Typosquatting",
+      "total_tests": 15,
+      "correct_predictions": 6,
+      "false_positives": 0,
+      "false_negatives": 9,
+      "accuracy": 0.4,
+      "confidence_avg": 0.6328533333333334,
+      "confidence_std": 0.0718314774702258
+    },
+    {
+      "attack_class": "Homoglyphs",
+      "total_tests": 10,
+      "correct_predictions": 9,
+      "false_positives": 0,
+      "false_negatives": 1,
+      "accuracy": 0.9,
+      "confidence_avg": 0.64717,
+      "confidence_std": 0.05542082731248244
+    },
+    {
+      "attack_class": "URL Shorteners",
+      "total_tests": 12,
+      "correct_predictions": 10,
+      "false_positives": 0,
+      "false_negatives": 2,
+      "accuracy": 0.8333333333333334,
+      "confidence_avg": 0.6496416666666667,
+      "confidence_std": 0.06597142636946864
+    },
+    {
+      "attack_class": "Path Obfuscation",
+      "total_tests": 9,
+      "correct_predictions": 2,
+      "false_positives": 0,
+      "false_negatives": 7,
+      "accuracy": 0.2222222222222222,
+      "confidence_avg": 0.6816444444444445,
+      "confidence_std": 0.05774986505248517
+    },
+    {
+      "attack_class": "Mixed Encoding",
+      "total_tests": 5,
+      "correct_predictions": 3,
+      "false_positives": 0,
+      "false_negatives": 2,
+      "accuracy": 0.6,
+      "confidence_avg": 0.7451399999999999,
+      "confidence_std": 0.07366824553360833
+    }
+  ],
+  "degradation_by_class": {
+    "Typosquatting": 0.4666666666666667,
+    "Homoglyphs": -0.033333333333333326,
+    "URL Shorteners": 0.033333333333333326,
+    "Path Obfuscation": 0.6444444444444445,
+    "Mixed Encoding": 0.2666666666666667
+  }
+}

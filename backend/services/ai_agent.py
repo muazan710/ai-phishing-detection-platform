@@ -128,6 +128,41 @@ If content appears legitimate or you're uncertain, mark as LEGITIMATE.
         return True, "Unable to verify (connection error)"
 
 
+def retrieve_threat_intelligence(url: str, top_shap_features: list[dict]) -> tuple[str, str]:
+    """Retrieve RAG threat intelligence context and citations concurrently."""
+    rag_context = ""
+    rag_citations = ""
+    if not RAG_AVAILABLE:
+        return rag_context, rag_citations
+
+    try:
+        rag = get_rag_instance()
+        top_feats = [f["feature"] for f in top_shap_features[:3]] if top_shap_features else []
+        query = f"URL: {url}. Features: {', '.join(top_feats)}"
+        contexts = rag.retrieve_relevant_context(query, n_results=2)
+        
+        if contexts:
+            rag_context = "\n\nRelevant Threat Intelligence:\n"
+            for ctx in contexts:
+                source = ctx["metadata"].get("source", "unknown")
+                text = ctx["text"][:200]
+                rag_context += f"- {source}: {text}...\n"
+            
+            rag_citations = "\n\nThreat Intelligence Citations:\n"
+            for ctx in contexts:
+                source = ctx["metadata"].get("source", "unknown")
+                if source == "openphish":
+                    rag_citations += f"- OpenPhish: {ctx['metadata'].get('url', 'N/A')}\n"
+                elif source == "mitre_attack":
+                    rag_citations += f"- MITRE ATT&CK: {ctx['metadata'].get('name', 'N/A')} ({ctx['metadata'].get('technique_id', 'N/A')})\n"
+                elif source == "incident_writeup":
+                    rag_citations += f"- Incident: {ctx['metadata'].get('title', 'N/A')}\n"
+    except Exception as e:
+        print(f"[ai_agent] RAG retrieval failed: {e}")
+
+    return rag_context, rag_citations
+
+
 def explain_prediction(
     url: str,
     prediction: str,
@@ -135,6 +170,8 @@ def explain_prediction(
     risk_level: str,
     risk_override_reason: str | None,
     top_shap_features: list[dict],
+    rag_context: str | None = None,
+    rag_citations: str | None = None,
 ) -> str:
     """
     top_shap_features: list of dicts like
@@ -144,7 +181,7 @@ def explain_prediction(
     Returns a natural-language explanation GROUNDED in the actual SHAP values —
     not a generic narration of the raw feature JSON.
     
-    Now includes RAG threat intelligence citations when available.
+    Includes RAG threat intelligence citations when available.
     """
     # Generate verdict line based on risk_level
     verdict_map = {
@@ -169,34 +206,11 @@ def explain_prediction(
         for f in top_shap_features[:8]
     )
 
-    # Retrieve RAG threat intelligence context if available
-    rag_context = ""
-    rag_citations = ""
-    if RAG_AVAILABLE:
-        try:
-            rag = get_rag_instance()
-            # Build query from URL and top features
-            query = f"URL: {url}. Features: {', '.join([f['feature'] for f in top_shap_features[:3]])}"
-            contexts = rag.retrieve_relevant_context(query, n_results=2)
-            
-            if contexts:
-                rag_context = "\n\nRelevant Threat Intelligence:\n"
-                for ctx in contexts:
-                    source = ctx['metadata'].get('source', 'unknown')
-                    text = ctx['text'][:200]
-                    rag_context += f"- {source}: {text}...\n"
-                
-                rag_citations = "\n\nThreat Intelligence Citations:\n"
-                for ctx in contexts:
-                    source = ctx['metadata'].get('source', 'unknown')
-                    if source == 'openphish':
-                        rag_citations += f"- OpenPhish: {ctx['metadata'].get('url', 'N/A')}\n"
-                    elif source == 'mitre_attack':
-                        rag_citations += f"- MITRE ATT&CK: {ctx['metadata'].get('name', 'N/A')} ({ctx['metadata'].get('technique_id', 'N/A')})\n"
-                    elif source == 'incident_writeup':
-                        rag_citations += f"- Incident: {ctx['metadata'].get('title', 'N/A')}\n"
-        except Exception as e:
-            print(f"[ai_agent] RAG retrieval failed: {e}")
+    # If RAG context wasn't passed concurrently from prediction_service, retrieve it now
+    if rag_context is None or rag_citations is None:
+        fetched_ctx, fetched_cit = retrieve_threat_intelligence(url, top_shap_features)
+        rag_context = fetched_ctx if rag_context is None else rag_context
+        rag_citations = fetched_cit if rag_citations is None else rag_citations
 
     prompt = f"""You are a security analyst explaining a phishing-detection model's decision.
 

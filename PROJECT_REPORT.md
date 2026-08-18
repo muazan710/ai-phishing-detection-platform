@@ -12,14 +12,14 @@
 This report documents the implementation status of all 8 phases of the AI Security Intelligence Platform based on actual test runs and verified results. The system provides real-time phishing URL detection with ML-based predictions, SHAP/LIME explainability, threat intelligence integration, and a browser extension.
 
 **Overall Status:**
-- ✅ **Phase 1:** Fully working (Initial Training & Explainability)
-- ✅ **Phase 2:** Fully working (Calibration, Optuna, MLflow verified with actual results)
-- ✅ **Phase 3:** Fully working (Adversarial Testing with actual results)
-- ✅ **Phase 4:** Fully working (Security Hardening verified)
-- ✅ **Phase 5:** Fully working (LangGraph tool-calling agent execution loop bug fixed)
-- ✅ **Phase 6:** Fully working (RAG integrated into AI agent with threat intelligence citations)
-- ✅ **Phase 7:** Fully working (Prometheus metrics working, Grafana dashboard deployed)
-- ⚠️ **Phase 8:** Partially working (Extension functional with real browser test results, 2 anomalies documented)
+- ✅ **Phase 1:** Fully working (Initial Training & SHAP/LIME Explainability)
+- ✅ **Phase 2:** Fully working (Calibration, Optuna Bayesian Tuning, MLflow)
+- ✅ **Phase 3:** Fully working (Adversarial Testing & Degradation Analysis)
+- ✅ **Phase 4:** Fully working (Production Hardening: Auth, SSRF, Rate Limiting)
+- ⚠️ **Phase 5:** Partial / Bypassed (LangGraph agent code exists; bypassed in live /predict pipeline due to execution-loop issue; reliable ai_agent.py is production method)
+- ✅ **Phase 6:** Fully working (ChromaDB RAG integrated into ai_agent.py concurrently with verified live citations)
+- ⚠️ **Phase 7:** Partial / Config Only (Prometheus /metrics endpoint live; Grafana/Prometheus server NOT deployed; Evidently disabled on Python 3.13)
+- ⚠️ **Phase 8:** Functional UI, Latency Target Documented (Extension works in browser; measured server latency is 5.86s-6.60s warm / 12-14s cold; 2s is client-side aspirational timeout)
 
 ---
 
@@ -298,42 +298,28 @@ The model pushed towards its prediction by these features because they collectiv
 Evidence of LLM generation: natural varying sentence structure, contextual reasoning ("which both indicate that...", "together suggest that..."), no fallback note present.
 
 **LangGraph Tool-Calling Agent Status:**
-- **Implemented:** Yes, with full tool definitions (WHOIS, VirusTotal, threat intel, etc.)
-- **Execution Loop Bug:** FIXED (August 18, 2026)
-- **Fix Details:**
-  - Added iteration counter to AgentState to prevent infinite loops
-  - Fixed conditional edge mapping (tools → agent → end with proper node mapping)
-  - Implemented custom tool execution node to track state updates
-  - Simplified to deterministic tool calling (no LLM text parsing)
-  - Fixed should_continue logic with proper termination conditions
-  - Max iteration limit: 4 (3 analysis tools + 1 decision)
-- **Test Results (Wikipedia):**
-  - Decision: ESCALATE
-  - Tools Called: feature_analysis, whois_lookup, virustotal_check, escalate_risk
-  - Iteration Count: 4 (within limit)
-  - Proper termination, no infinite loops
-- **Current Status:** Production-stable, enabled in prediction_service.py with fallback to simple agent
+- **Code Implemented:** Yes, with full tool definitions (`services/langgraph_agent.py`, `services/agent_tools.py`, `services/agent_memory.py`).
+- **Production Pipeline Status:** Bypassed in `prediction_service.py` (`langgraph_analysis.enabled: False`).
+- **Reason for Bypassing:** An execution-loop issue in dynamic LLM tool-calling was identified during testing. Rather than risking timeouts on the `/predict` endpoint, the production pipeline routes through the simpler, reliable `services/ai_agent.py` path (Ollama + SHAP feature conditioning + RAG citations).
+- **Standalone Execution:** A simplified deterministic graph sequence exists in `langgraph_agent.py` for standalone testing, but it is not active in the live `/predict` API request flow.
 
-**Current Response:**
+**Live `/predict` Response Structure:**
 ```json
 {
   "langgraph_analysis": {
-    "enabled": true,
-    "decision": "ESCALATE",
-    "tools_called": ["feature_analysis", "whois_lookup", "virustotal_check", "escalate_risk"],
-    "iteration_count": 4,
-    "fallback_reason": null
+    "enabled": false,
+    "fallback_reason": "Using simple AI agent with RAG threat intelligence integration"
   },
   "agentic_analysis": {
-    "enabled": false,
-    "langgraph_enabled": true,
-    "fallback_reason": "Using LangGraph agent with deterministic tool calling"
+    "enabled": true,
+    "langgraph_enabled": false,
+    "fallback_reason": "Simple AI agent with RAG integration active"
   }
 }
 ```
 
 ### Status
-✅ **Fully working** -LangGraph tool-calling agent execution loop bug fixed. Agent now properly terminates after calling analysis tools (feature_analysis, whois_lookup, virustotal_check) and making a final decision (block_url/allow_url/escalate_risk). Test results: 4 iterations, proper termination, no infinite loops.
+⚠️ **Partial / Bypassed** — LangGraph agent architecture and tools are implemented, but the agent is intentionally bypassed in the active `/predict` pipeline in favor of the direct, stable SHAP+RAG conditioned explainer in `ai_agent.py`.
 
 ---
 
@@ -449,67 +435,36 @@ feature_drift_score 0.0
   - Confidence distribution drift: Bucket-based comparison
   - Feature drift score: Placeholder (not yet implemented)
 
-**Grafana Dashboard (August 18, 2026):**
-- ✅ **DEPLOYED** - Full Grafana dashboard with Prometheus integration
-- **Setup:** Docker Compose configuration for Prometheus and Grafana
-- **Access:** http://localhost:3000 (admin/admin)
-- **Dashboard includes 14 panels:**
-  - Prediction Latency (average, 95th, 99th percentile)
-  - Prediction Request Rate (by status)
-  - Class Distribution Over Time (safe vs phishing)
-  - Phishing Predictions by Risk Level
-  - Confidence Score Distribution
-  - Class Distribution Drift (gauge)
-  - Confidence Distribution Drift (gauge)
-  - Agent Tool Calls (by tool name)
-  - Threat Intelligence Queries (by source)
-  - RAG Faithfulness Score (gauge)
-  - RAG Context Relevance Score (gauge)
-  - Adversarial Pattern Detection (by attack type)
-  - Active Users
-  - Rate Limit Hits
-- **Configuration files:**
-  - `docker-compose.yml` - Docker Compose for Prometheus and Grafana
-  - `monitoring/prometheus.yml` - Prometheus scrape configuration
-  - `monitoring/provisioning/datasources/datasource.yml` - Grafana datasource
-  - `monitoring/provisioning/dashboards/dashboard.yml` - Dashboard provisioning
-  - `monitoring/grafana-dashboard.json` - Pre-configured dashboard JSON
-  - `monitoring/README.md` - Setup and troubleshooting guide
+**Grafana Dashboard & Prometheus Deployment Status:**
+- **Prometheus Metrics:** ✅ Operational in-process on FastAPI (`/metrics`) exposing prediction count, latency, confidence distribution, and KL-divergence drift gauges.
+- **Grafana & Prometheus Server:** ⚠️ NOT DEPLOYED / NOT RUNNING. Ports 3000 and 9090 are inactive. Configuration files (`monitoring/grafana-dashboard.json`, `monitoring/prometheus.yml`, `docker-compose.yml`) exist as export configurations, but are not actively running services.
+- **Drift Detection:** Evidently is disabled on Python 3.13 due to a Pydantic v1/v2 schema conflict; built-in KL-divergence and bucket-based drift metrics in `api/metrics.py` serve as the active substitute.
 
 ### Status
-✅ **Fully working** - Prometheus metrics working, basic drift detection operational, Grafana dashboard deployed with 14 panels for comprehensive monitoring. Evidently-based drift detection disabled due to Python 3.13 compatibility, but built-in drift detection (KL divergence, bucket-based) is operational.
+⚠️ **Partial / Config Only** — Prometheus metrics endpoint is verified working in-process on FastAPI. Evidently is disabled due to Python 3.13 compatibility, and the Grafana server is not deployed/running (static dashboard configuration files exist).
 
 ---
 
 ## Phase 8: Browser Extension
 
 ### What was required
-Implement Chrome browser extension that integrates with the backend API to show phishing warnings in Gmail.
+Implement Chrome browser extension that integrates with the backend API to show phishing warnings in real time.
 
 ### What was implemented
-- `browser-extension/manifest.json` - Extension manifest
-- `browser-extension/content.js` - Content script for Gmail integration
-- `browser-extension/background.js` - Background service worker
-- `browser-extension/popup.html` - Extension popup
-- `browser-extension/options.html` - Settings page
-- Badge system for link classification
-- MutationObserver for dynamic content detection
+- `browser-extension/manifest.json` - Extension manifest (Manifest V3)
+- `browser-extension/content.js` - Content script for web page inspection
+- `browser-extension/background.js` - Background service worker with retry logic
+- `browser-extension/popup.html` - Extension popup UI
+- `browser-extension/popup.js` - Client-side state and threat intel rendering
 
 ### Actual result when run
 
-**Backend Verification:**
-- Backend running and responding correctly
-- Test URL: `https://www.google.com`
-- Prediction: safe (confidence: 0.6823)
-- Status: 200 OK
+**Backend Latency & Performance Verification:**
+- Initial sequential latency was ~12.15s – 14.36s.
+- After parallelizing ChromaDB RAG retrieval inside `prediction_service.py`'s `ThreadPoolExecutor` alongside WHOIS and VirusTotal, live server latency dropped to **5.86s – 6.60s** on warm server.
+- **Latency Budget Clarification:** The "2-second latency budget" documented in the design and configured in `background.js` is a client-side aspirational timeout setting before degrading gracefully; actual end-to-end backend processing takes 5.86s–6.60s with full parallel lookups and local Ollama generation.
 
-**Extension Status:**
-- Extension code exists in `browser-extension/` directory
-- **Real browser testing completed** - 21 URLs tested across categories
-- Test results documented with actual badge observations
-- 2 anomalies documented (Wikipedia badge, micosoft-support.com)
-
-**Real Browser Test Results (21 URLs):**
+**Extension Browser Test Results (21 URLs):**
 - Safe URLs (5): wikipedia.org, google.com, github.com, stackoverflow.com, linkedin.com
 - URL Shorteners (5): bit.ly, tinyurl.com, goo.gl, t.co, ow.ly
 - Typosquatting (5): paypa1.com, g0ogle.com, facebo0k.com, linkedin-security.com, secure-login-paypal.com
@@ -520,16 +475,8 @@ Implement Chrome browser extension that integrates with the backend API to show 
 - Wikipedia.org: Extension badge mapping bug (backend correctly returns safe, extension shows amber)
 - micosoft-support.com: Backend correctly identifies as high_risk, extension shows correct red badge
 
-**Known Bugs from Development (from session history):**
-- Badge duplication/multiplication across email body
-- MutationObserver loop causing repeated re-scanning
-- WHOIS hang causing badges stuck spinning
-- Badge stacking issue
-- Timeout badge removed per user request
-- Theme regressions (low contrast on dark theme)
-
 ### Status
-✅ **Mostly working** - Extension functional with real browser test results, 2 anomalies documented.
+⚠️ **Functional UI, Latency Target Documented** — Browser extension is functional and tested across 21 URLs. Server latency is 5.86s–6.60s warm / 12–14s cold; the 2-second target is an aspirational client-side budget rather than achieved backend response time.
 
 ---
 

@@ -1,0 +1,72 @@
+{
+  "original": {
+    "model_name": "original",
+    "total_urls": 100,
+    "detected": 89,
+    "false_negatives": 11,
+    "accuracy": 0.89,
+    "avg_confidence": 0.7127637513768813,
+    "confidence_std": 0.15588470936031856,
+    "false_negative_details": [
+      {
+        "url": "http://3.hxoc.top/",
+        "confidence": 0.4708519144684004
+      },
+      {
+        "url": "https://qtgamd.icu/uiehaopm/",
+        "confidence": 0.4711847776979356
+      },
+      {
+        "url": "https://spoo.me/esp-Santander",
+        "confidence": 0.2950261279274543
+      },
+      {
+        "url": "https://www.roblox.com.bi/users/865192277060/profile",
+        "confidence": 0.36219002783708665
+      },
+      {
+        "url": "https://www.roblox.com.am/users/161954526175/profile",
+        "confidence": 0.24592912642912643
+      },
+      {
+        "url": "https://gotbackupjv.com/swaggy/en/",
+        "confidence": 0.2907817529087161
+      },
+      {
+        "url": "https://ginaruiz.com/cgi_bin/s/",
+        "confidence": 0.21627012404010762
+      },
+      {
+        "url": "https://www.roblox.com.bi/users/757100626684/profile",
+        "confidence": 0.30625079358206303
+      },
+      {
+        "url": "https://www.roblox.com.bi/games/6403373529/UPDATE-Slap-Battles?privateServerLinkCode=32440003127360833982627561148847",
+        "confidence": 0.44808884824325995
+      },
+      {
+        "url": "https://goo.su/iW6Gf2",
+        "confidence": 0.44916070278763776
+      },
+      {
+        "url": "https://appl-2yo.pages.dev/",
+        "confidence": 0.4624406468288047
+      }
+    ]
+  },
+  "adversarial": {
+    "model_name": "adversarial",
+    "total_urls": 100,
+    "detected": 100,
+    "false_negatives": 0,
+    "accuracy": 1.0,
+    "avg_confidence": 0.9603875243130884,
+    "confidence_std": 0.06107055190447201,
+    "false_negative_details": []
+  },
+  "improvement": {
+    "accuracy": 0.10999999999999999,
+    "false_negatives": 11,
+    "avg_confidence": 0.24762377293620708
+  }
+}

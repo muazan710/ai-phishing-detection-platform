@@ -1,0 +1,31 @@
+{
+  "real_dataset": {
+    "dataset_type": "real",
+    "total_urls": 100,
+    "detected_as_phishing": 89,
+    "false_negatives": 11,
+    "accuracy": 0.89,
+    "confidence_avg": 0.742885,
+    "confidence_std": 0.10360037777440777,
+    "risk_level_distribution": {
+      "suspicious": 66,
+      "high_risk": 12,
+      "low_risk": 11,
+      "safe": 11
+    }
+  },
+  "synthetic_dataset": {
+    "dataset_type": "synthetic",
+    "total_urls": 100,
+    "detected_as_phishing": 100,
+    "false_negatives": 0,
+    "accuracy": 1.0,
+    "confidence_avg": 0.71177,
+    "confidence_std": 0.04146801538535453,
+    "risk_level_distribution": {
+      "suspicious": 100
+    }
+  },
+  "generalization_gap": 0.10999999999999999,
+  "generated_at": "1786082532.4776783"
+}

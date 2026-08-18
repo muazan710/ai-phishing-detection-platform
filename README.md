@@ -91,12 +91,37 @@ pip install python-whois dnspython requests beautifulsoup4 shap joblib scikit-le
 ```
 
 ### 2. Environment variables
-Create `backend/.env`:
+Copy `backend/.env.example` to `backend/.env` and configure:
+```bash
+cd backend
+cp .env.example .env
 ```
+
+Required for production:
+```bash
+PRODUCTION_MODE=true
+AUTH_SECRET=your_generated_secret_key
+DATABASE_URL=postgresql+psycopg://user:password@host:port/database
+```
+
+Optional but recommended:
+```bash
 VIRUSTOTAL_API_KEY=your_free_virustotal_key
-GROQ_API_KEY=your_free_groq_key
+OPENAI_API_KEY=your_openai_key
+RATE_LIMIT=10/minute
+AUTHENTICATED_RATE_LIMIT=100/minute
+VIRUSTOTAL_RATE_LIMIT=4/minute
+REDIS_URL=redis://localhost:6379/0
+ALLOWED_ORIGINS=https://yourdomain.com
 ```
-Both integrations **fail soft** — if a key is missing, that feature is skipped rather than crashing the app. Get free keys at [virustotal.com](https://www.virustotal.com/gui/join-us) and [console.groq.com](https://console.groq.com).
+
+**Security Notes:**
+- Generate `AUTH_SECRET` with: `python -c "import secrets; print(secrets.token_urlsafe(64))"`
+- Never commit `.env` to version control (it's in `.gitignore`)
+- Use strong database passwords in production
+- Set `ALLOWED_ORIGINS` to specific domains instead of `*` in production
+
+Both VirusTotal and OpenAI integrations **fail soft** — if a key is missing, that feature is skipped rather than crashing the app. Get free keys at [virustotal.com](https://www.virustotal.com/gui/join-us) and [platform.openai.com](https://platform.openai.com/api-keys).
 
 ### 3. Generate the model artifacts
 Run `notebooks/07_final_production_model.ipynb` end to end. This produces `model/final_model.joblib`, `model/model_metadata.json`, and `model/feature_order.json`, which the backend loads at startup.
@@ -138,10 +163,116 @@ Exact order is defined by `model/feature_order.json` — this is the single sour
 
 ---
 
+## Security & Authentication
+
+### Production Deployment Security
+
+The API includes production-grade security features that can be enabled via environment variables:
+
+#### Authentication
+- **API Key Authentication**: Requires `X-API-Key` header for authenticated requests
+- **OAuth2 Bearer Token**: Supports OAuth2 client credentials flow via `Authorization: Bearer <token>` header
+- **User Registration**: `/auth/signup` endpoint for user registration
+- **User Login**: `/auth/login` endpoint that returns session tokens and API keys
+- **Production Mode**: Set `PRODUCTION_MODE=true` to enforce authentication on all endpoints
+
+#### Rate Limiting
+- **Redis-backed Rate Limiting**: Distributed rate limiting for production scalability
+- **In-memory Fallback**: Automatic fallback to slowapi when Redis is unavailable
+- **Multi-tier Limits**: Different limits for authenticated vs unauthenticated users
+- **VirusTotal Protection**: Specific rate limits to prevent API cost bomb
+- **Default Limit**: 10 requests per minute (configurable via `RATE_LIMIT` env var)
+- **Authenticated Users**: 100 requests per minute (configurable via `AUTHENTICATED_RATE_LIMIT` env var)
+- **VirusTotal Limit**: 4 requests per minute (to prevent API cost bomb)
+- **Rate Limit Headers**: Includes `X-RateLimit-Limit`, `X-RateLimit-Remaining`, `X-RateLimit-Reset` headers
+
+#### API Usage Examples
+
+**Unauthenticated Request (Development Mode Only):**
+```bash
+curl -X POST http://localhost:8000/predict \
+  -H "Content-Type: application/json" \
+  -d '{"url": "http://example.com"}'
+```
+
+**Authenticated Request (API Key):**
+```bash
+curl -X POST http://localhost:8000/predict \
+  -H "Content-Type: application/json" \
+  -H "X-API-Key: url_live_your_api_key_here" \
+  -d '{"url": "http://example.com"}'
+```
+
+**Authenticated Request (Bearer Token):**
+```bash
+curl -X POST http://localhost:8000/predict \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer your_token_here" \
+  -d '{"url": "http://example.com"}'
+```
+
+**User Registration:**
+```bash
+curl -X POST http://localhost:8000/auth/signup \
+  -H "Content-Type: application/json" \
+  -d '{"name": "John Doe", "email": "john@example.com", "password": "secure_password"}'
+```
+
+**User Login:**
+```bash
+curl -X POST http://localhost:8000/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"email": "john@example.com", "password": "secure_password"}'
+```
+
+### Security Best Practices
+
+1. **Never expose API publicly without authentication**
+   - Always set `PRODUCTION_MODE=true` in production
+   - Use strong `AUTH_SECRET` (64+ characters)
+   - Configure specific `ALLOWED_ORIGINS` instead of `*`
+
+2. **Database Security**
+   - Use strong database passwords
+   - Enable SSL/TLS for database connections
+   - Regular database backups
+   - Consider connection pooling
+
+3. **API Key Management**
+   - API keys are shown only once during registration/login
+   - Store API keys securely (environment variables, secret managers)
+   - Rotate API keys periodically
+   - Monitor API key usage
+
+4. **Rate Limiting**
+   - Adjust `RATE_LIMIT` based on your traffic patterns
+   - Monitor rate limit hits in logs
+   - Consider implementing tiered rate limits for different user levels
+   - Use Redis for distributed rate limiting in multi-instance deployments
+   - Configure `VIRUSTOTAL_RATE_LIMIT` to prevent API cost bomb
+
+5. **CORS Configuration**
+   - Set `ALLOWED_ORIGINS` to specific domains in production
+   - Avoid using `*` in production environments
+   - Regularly audit allowed origins
+
+6. **SSRF Protection**
+   - The API includes comprehensive SSRF (Server-Side Request Forgery) protection
+   - Internal IP addresses are blocked (10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, etc.)
+   - Localhost variants are blocked (localhost, 127.0.0.1, ::1, etc.)
+   - DNS resolution checks prevent DNS rebinding attacks
+   - URL scheme allowlisting (http/https only)
+   - URL length limits (max 2048 characters)
+   - Character validation (no null bytes or control characters)
+   - Dangerous protocols are blocked (file://, ftp://, gopher://, dict://, etc.)
+   - All DNS/WHOIS lookups are protected by SSRF checks
+
+---
+
 ## Known limitations / open work
 
 - `URLSimilarityIndex` uses a simplified typosquatting-proxy (string similarity against a small curated list of well-known domains), not the full corpus-based method some published datasets use.
-- No authentication or rate limiting on `/predict` yet — do not expose this publicly without adding API key auth and rate limiting first.
+- OAuth2 token validation currently treats tokens as API keys - full OAuth2 implementation needed for production use.
 - No automated adversarial testing suite yet (character substitution, homoglyph attacks, etc.).
 - LIME is not yet implemented alongside SHAP.
 - Confidence scores have not yet been calibration-checked (`sklearn.calibration.calibration_curve`) — treat reported percentages as relative signals, not precisely calibrated probabilities, until this is done.

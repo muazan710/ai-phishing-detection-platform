@@ -75,8 +75,22 @@ Implement initial ML model training with real per-prediction explainability usin
 - LIME: HasSocialNet (0.41), HasCopyrightInfo (0.38), domain_age_days (0.12)
 - Reason: SHAP provides stable explanations based on global structure; LIME unstable near decision boundaries
 
+### Dashboard Enhancement - SHAP/LIME Agreement Calculation Fix
+
+**Issue Identified:**
+The dashboard was reporting "0/5 agreement" even when SHAP and LIME identified overlapping features. This was caused by comparing formatted LIME strings (e.g., "URLSimilarityIndex > 0.69") directly with bare SHAP feature names ("URLSimilarityIndex").
+
+**Fix Implemented:**
+- Modified `frontend/dashboard.html` (lines 955-982) to extract feature names from LIME strings using regex before comparison
+- The fix strips conditions like "> 0.69", "<= 0.22" from LIME feature names
+- Agreement now correctly identifies overlapping features (e.g., URLSimilarityIndex)
+
+**Verification:**
+- `SHAP_LIME_DIVERGENCE_CASES.md` verified - documented cases remain genuine divergences
+- The fix resolves false "0/5 agreement" reports while preserving true divergence detection
+
 ### Status
-✅ **Fully working** - SHAP and LIME explanations are generated for each prediction, divergence cases documented.
+✅ **Fully working** - SHAP and LIME explanations are generated for each prediction, divergence cases documented, agreement calculation fixed.
 
 ---
 
@@ -677,6 +691,69 @@ def _fallback_explanation(url: str, prediction: str, top_shap_features: list) ->
 - Phase 5: Fix LangGraph code error ("ToolNode" object not callable) to enable tool-calling agent
 - Phase 7: Set up Grafana dashboard for visualization of Prometheus metrics
 - Phase 8: Add more sophisticated badge styling and animations
+
+---
+
+## Recent Dashboard Enhancements
+
+### Model Selection Feature (August 18, 2026)
+
+**What was implemented:**
+- Added `model` parameter to `URLRequest` (default: "ensemble")
+- Backend computes predictions for all 6 models in a single API call
+- Returns `model_predictions` object with all model results
+- Frontend stores response data and re-renders verdict panel on model card click
+- Selected model persists across scans
+- Visual feedback: highlighted border on selected card
+- Selected Model banner updates dynamically
+
+**Available Models:**
+- Ensemble (All Models) - default
+- Extra Trees - most aggressive at detecting phishing
+- Random Forest - balanced
+- HistGradientBoosting - more conservative
+- Logistic Regression - very conservative
+- XGBoost - very aggressive
+
+**Technical Implementation:**
+- `backend/models/request.py`: Added `model` parameter
+- `backend/api/predict.py`: Pass model parameter to prediction service
+- `backend/services/prediction_service.py`: Compute predictions for all models, return `model_predictions` object
+- `frontend/dashboard.html`: Store response data, re-render on click, visual feedback
+
+**Test Results (Wikipedia):**
+```json
+{
+  "ensemble": {"prediction": "0", "confidence": 0.62},
+  "extra_trees": {"prediction": "1", "confidence": 0.85},
+  "random_forest": {"prediction": "0", "confidence": 0.62},
+  "hist_gradient_boosting": {"prediction": "0", "confidence": 0.589},
+  "logistic_regression": {"prediction": "0", "confidence": 0.527},
+  "xgboost": {"prediction": "1", "confidence": 0.88}
+}
+```
+
+**User Experience:**
+- Clicking a model card switches the main verdict panel to that model's prediction
+- No new API call needed - uses cached response data
+- Selected model persists across scans
+- Ensemble remains default on page load
+- Only one card shows highlighted border at a time
+
+### Port Mismatch Fix (August 18, 2026)
+
+**Issue Identified:**
+Dashboard was connecting to port 8001 while backend was running on port 8000, causing inconsistent predictions.
+
+**Fix Implemented:**
+- Updated `frontend/dashboard.html` `API_BASE_URL` to `http://localhost:8000`
+- Ensured single backend instance on port 8000
+- Wikipedia prediction now consistent: safe (confidence: 0.62)
+
+**Verification:**
+- Backend API returns correct predictions
+- Dashboard displays consistent results
+- No more port-related discrepancies
 
 ## Conclusion
 

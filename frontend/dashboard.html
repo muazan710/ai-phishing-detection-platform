@@ -714,6 +714,7 @@
         let currentResponseData = null; // Store current API response for model switching
 
         function selectModel(model) {
+            console.log('selectModel called with:', model);
             selectedModel = model;
             
             // Update visual feedback
@@ -741,6 +742,7 @@
             
             // Re-render verdict panel with selected model's prediction if data exists
             if (currentResponseData && currentResponseData.model_predictions) {
+                console.log('Using cached data for model:', model);
                 const modelData = currentResponseData.model_predictions[model];
                 if (modelData) {
                     // Create a new response object with the selected model's prediction
@@ -750,8 +752,11 @@
                         confidence: modelData.confidence,
                         risk_level: _confidenceToRiskLevel(modelData.prediction, modelData.confidence)
                     };
+                    console.log('Displaying updated data:', updatedData);
                     displayResults(updatedData);
                 }
+            } else {
+                console.warn('No cached response data available. Please scan a URL first.');
             }
         }
         
@@ -845,9 +850,12 @@
                 console.log('API Response:', data);
                 console.log('SHAP explanation:', data.shap_explanation);
                 console.log('LIME explanation:', data.lime_explanation);
+                console.log('Model predictions:', data.model_predictions);
                 
                 // Store response data for model switching
                 currentResponseData = data;
+                console.log('Data stored in currentResponseData:', currentResponseData ? 'YES' : 'NO');
+                console.log('Model predictions available:', currentResponseData && currentResponseData.model_predictions ? 'YES' : 'NO');
                 
                 displayResults(data);
 

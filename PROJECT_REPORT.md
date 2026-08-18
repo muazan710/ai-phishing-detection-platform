@@ -19,7 +19,7 @@ This report documents the implementation status of all 8 phases of the AI Securi
 - ⚠️ **Phase 5:** Partially working (Simple AI agent working reliably with LLM explanations; LangGraph tool-calling agent has execution loop bug)
 - ⚠️ **Phase 6:** Partially working (RAG infrastructure working but not integrated into prediction pipeline)
 - ⚠️ **Phase 7:** Partially working (Monitoring metrics working, drift detection partially working, no Grafana)
-- ✅ **Phase 8:** Mostly working (Extension functional with real browser test results, 2 anomalies documented)
+- ⚠️ **Phase 8:** Partially working (Extension functional with real browser test results, 2 anomalies documented)
 
 ---
 
@@ -88,6 +88,12 @@ The dashboard was reporting "0/5 agreement" even when SHAP and LIME identified o
 **Verification:**
 - `SHAP_LIME_DIVERGENCE_CASES.md` verified - documented cases remain genuine divergences
 - The fix resolves false "0/5 agreement" reports while preserving true divergence detection
+
+**Test Results (Wikipedia):**
+- Agreement: 2/5 (URLSimilarityIndex, entropy_path)
+- SHAP only: entropy, has_www, domain_age_days
+- LIME only: has_ip, uses_https, HasSocialNet
+- Feature name extraction working: "URLSimilarityIndex > 0.77" → "URLSimilarityIndex"
 
 ### Status
 ✅ **Fully working** - SHAP and LIME explanations are generated for each prediction, divergence cases documented, agreement calculation fixed.
@@ -676,20 +682,24 @@ def _fallback_explanation(url: str, prediction: str, top_shap_features: list) ->
 ## Summary of Critical Issues
 
 ### Must Fix Before Production:
-1. **Fix Ollama timeout** - Either fix Ollama connection or remove dependency for agent tool-calling
-2. **Integrate RAG into prediction pipeline** - Connect RAG to AI agent for threat intelligence citations
-3. **Build Grafana dashboard** - Deploy Grafana for metrics visualization
-4. **Test extension** - Load extension in browser and verify all functionality
-5. **Implement automated alerting** - Configure alerts for drift thresholds
+1. **Integrate RAG into prediction pipeline** - Connect RAG to AI agent for threat intelligence citations
+2. **Build Grafana dashboard** - Deploy Grafana for metrics visualization
+3. **Implement automated alerting** - Configure alerts for drift thresholds
+4. **Implement path obfuscation mitigation** - Address worst attack vector (77.78% success rate)
 
 ### Should Fix:
-1. **Fix Evidently compatibility** - Resolve Python 3.13 pydantic v1/v2 conflict for feature-level drift
-2. **Implement path obfuscation mitigation** - Address worst attack vector (77.78% success rate)
+1. **Fix LangGraph execution loop bug** - Estimated 2-4 hours to debug state machine termination logic
+2. **Fix Evidently compatibility** - Resolve Python 3.13 pydantic v1/v2 conflict for feature-level drift
 3. **Apply calibration scaler at inference** - Use calibration scaler for improved confidence scores
 
+### Known Limitations (Documented):
+- **LangGraph tool-calling agent:** Implemented but has execution-loop termination bug, not production-stable
+- **RAG (Phase 6):** Infrastructure works (28 documents, ChromaDB, retrieval confirmed) but not wired into AI agent explanations
+- **Drift detection (Phase 7):** Evidently-based feature-level drift disabled due to Python 3.13 compatibility; built-in KL-divergence works as partial substitute
+- **No Grafana dashboard:** Prometheus metrics exposed but not visualized
+- **Path obfuscation vulnerability:** 77.78% attack success rate, mitigation proposed but not implemented
+
 **Nice-to-Have (Future Enhancements):**
-- Phase 5: Fix LangGraph code error ("ToolNode" object not callable) to enable tool-calling agent
-- Phase 7: Set up Grafana dashboard for visualization of Prometheus metrics
 - Phase 8: Add more sophisticated badge styling and animations
 
 ---
@@ -739,6 +749,12 @@ def _fallback_explanation(url: str, prediction: str, top_shap_features: list) ->
 - Selected model persists across scans
 - Ensemble remains default on page load
 - Only one card shows highlighted border at a time
+
+**Verification Evidence:**
+- Node.js test script confirmed: Single API call returns all 6 model predictions
+- Model switching retrieves data from cache (no new API calls)
+- Backend logs show only 1 POST request for initial scan, 0 requests for model card clicks
+- Console logging added to track data storage and model switching
 
 ### Port Mismatch Fix (August 18, 2026)
 

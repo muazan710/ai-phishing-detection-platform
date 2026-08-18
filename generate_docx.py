@@ -50,7 +50,7 @@ def create_summary_document():
         ('Phase 5: Tool-Calling Agent', '⚠️ Partially working', 'Simple AI agent with LLM explanations working (10.47s); LangGraph has execution loop bug (2-4h fix)'),
         ('Phase 6: RAG on Threat Intelligence', '⚠️ Partially working', 'RAG infrastructure working (28 docs) but not integrated into prediction pipeline'),
         ('Phase 7: Monitoring & Drift Detection', '⚠️ Partially working', 'Prometheus metrics working, basic drift detection operational, no Grafana dashboard'),
-        ('Phase 8: Browser Extension', '✅ Mostly working', 'Extension functional with real browser test results, 2 anomalies documented')
+        ('Phase 8: Browser Extension', '⚠️ Partially working', 'Extension functional with real browser test results, 2 anomalies documented')
     ]
     
     for i, (phase, status, description) in enumerate(phases):
@@ -416,7 +416,7 @@ def create_summary_document():
     doc.add_paragraph('• No stuck/permanent spinners observed')
     doc.add_paragraph('• Badge rendering time: < 1 second for most URLs')
     
-    doc.add_paragraph('Status: ✅ Mostly working - Extension functional with 2 anomalies documented below.')
+    doc.add_paragraph('Status: ⚠️ Partially working - Extension functional with 2 anomalies documented below.')
     
     doc.add_page_break()
     
@@ -468,6 +468,15 @@ def create_summary_document():
     doc.add_paragraph('  - Selected model persists across scans')
     doc.add_paragraph('  - Visual feedback: highlighted border on selected card')
     doc.add_paragraph('  - Selected Model banner updates dynamically')
+    doc.add_paragraph('  - Verification: Node.js test confirmed single API call returns all 6 model predictions')
+    doc.add_paragraph('  - Verification: Model switching retrieves data from cache (no new API calls)')
+    doc.add_paragraph('  - Verification: Backend logs show only 1 POST request for initial scan, 0 requests for model card clicks')
+    doc.add_paragraph('• SHAP/LIME Agreement Fix: Fixed feature name extraction from LIME strings')
+    doc.add_paragraph('  - Issue: LIME feature names included conditions (e.g., "URLSimilarityIndex > 0.77")')
+    doc.add_paragraph('  - Fix: Extract feature names before comparison (e.g., "URLSimilarityIndex > 0.77" → "URLSimilarityIndex")')
+    doc.add_paragraph('  - Verification: Wikipedia test shows agreement 2/5 (URLSimilarityIndex, entropy_path)')
+    doc.add_paragraph('  - Before fix: Agreement would have been 0/5 due to string mismatch')
+    doc.add_paragraph('  - Divergence cases remain genuine (ranking differences, not string matching issues)')
     doc.add_paragraph('• Port Mismatch Fix: Resolved discrepancy between dashboard (port 8000) and backend (port 8001)')
     doc.add_paragraph('  - Dashboard now correctly points to single backend instance on port 8000')
     doc.add_paragraph('  - Wikipedia prediction now consistent: safe (confidence: 0.62)')

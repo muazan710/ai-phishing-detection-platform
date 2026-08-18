@@ -71,7 +71,7 @@ app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 # The dashboard is a separate static page during development.  Allow it to
 # call this API whether it is opened from FastAPI itself or a local web server.
 # Production CORS configuration - restrict origins in production
-ALLOWED_ORIGINS = os.getenv("ALLOWED_ORIGINS", "http://localhost:8000,http://127.0.0.1:8000,http://127.0.0.1:5501,http://localhost:5501").split(",")
+ALLOWED_ORIGINS = os.getenv("ALLOWED_ORIGINS", "http://localhost:8000,http://127.0.0.1:8000,http://127.0.0.1:5501,http://localhost:5501,http://127.0.0.1:56770").split(",")
 
 app.add_middleware(
     CORSMiddleware,

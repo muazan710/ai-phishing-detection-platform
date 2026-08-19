@@ -9,7 +9,6 @@ let isScanning = false;
 const SKIP_PATTERNS = [
   'mail.google.com',
   'accounts.google.com',
-  'google.com',
   'support.google.com',
   'unsubscribe',
   'preferences'

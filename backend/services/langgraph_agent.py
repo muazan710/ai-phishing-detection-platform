@@ -401,6 +401,8 @@ Always use tools to gather information before making a decision. Leverage threat
     # Tools always go back to agent
     workflow.add_edge("tools", "agent")
     
+    # Compile the graph
+    # Note: recursion_limit is passed in config during invoke, not compile
     return workflow.compile()
 
 
@@ -471,9 +473,12 @@ def analyze_url_with_agent(url: str) -> dict:
         "iteration_count": 0
     }
     
+    # Config with recursion_limit as hard safety cap to prevent infinite loops
+    config = {"recursion_limit": 10}
+    
     # Run the agent
     try:
-        final_state = agent.invoke(initial_state)
+        final_state = agent.invoke(initial_state, config=config)
         
         # Extract final decision from tool calls
         tools_called = final_state.get("tools_called", [])

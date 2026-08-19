@@ -26,6 +26,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import sys
 import asyncio
 from concurrent.futures import ThreadPoolExecutor
@@ -136,6 +137,31 @@ def _get_lime_explanation(X: pd.DataFrame, predicted_class_index: int, top_n: in
         return []
 
 
+def extract_feature_name(raw_name: str) -> str:
+    """LIME returns strings like 'URLSimilarityIndex > 0.69' or 'has_ip <= 0.22'.
+    Extract just the bare feature name for comparison against SHAP's plain names."""
+    match = re.match(r'^([A-Za-z_][A-Za-z0-9_]*)', raw_name.strip())
+    return match.group(1) if match else raw_name
+
+
+def compute_shap_lime_agreement(shap_features: list, lime_features: list, top_n: int = 5) -> dict:
+    """Compute agreement between SHAP and LIME top features."""
+    shap_names = {f['feature'] for f in shap_features[:top_n]}
+    lime_names = {extract_feature_name(f['feature']) for f in lime_features[:top_n]}
+
+    agreement = shap_names & lime_names
+    shap_only = shap_names - lime_names
+    lime_only = lime_names - shap_names
+
+    return {
+        "agreement_count": len(agreement),
+        "total": top_n,
+        "agreed_features": sorted(agreement),
+        "shap_only": sorted(shap_only),
+        "lime_only": sorted(lime_only),
+    }
+
+
 def predict_url(url: str, model_name: str = "ensemble") -> dict:
     """
     Main entry point, called by api/predict.py.
@@ -205,6 +231,9 @@ def predict_url(url: str, model_name: str = "ensemble") -> dict:
         # 3.5 LIME explanation (for comparison with SHAP)
         lime_explanation = _get_lime_explanation(X, predicted_class_index)
 
+        # 3.6 SHAP/LIME agreement calculation
+        shap_lime_comparison = compute_shap_lime_agreement(top_shap_features, lime_explanation, top_n=5)
+
         # 4. Parallel execution of independent API calls (WHOIS/DNS, VirusTotal, RAG Threat Intel)
         # These calls are independent and can run simultaneously to reduce latency:
         # WHOIS, VirusTotal, and ChromaDB threat-intel retrieval run concurrently.
@@ -273,7 +302,7 @@ def predict_url(url: str, model_name: str = "ensemble") -> dict:
             )
             langgraph_analysis = {
                 "enabled": False,
-                "fallback_reason": "Using simple AI agent with RAG threat intelligence integration"
+                "fallback_reason": "LangGraph agent has tool execution issues (StructuredTool callable error). Using simple AI agent with RAG threat intelligence integration."
             }
             agentic_analysis = {
                 "enabled": True,
@@ -301,6 +330,7 @@ def predict_url(url: str, model_name: str = "ensemble") -> dict:
             "decision_factors": decision_factors,  # Transparency: show all factors that influenced decision
             "shap_explanation": top_shap_features,
             "lime_explanation": lime_explanation,  # Added for comparison
+            "shap_lime_comparison": shap_lime_comparison,  # SHAP/LIME agreement calculation
             "domain_intelligence": {
                 "domain": domain_info["domain"],
                 "domain_exists": domain_info["domain_exists"],
